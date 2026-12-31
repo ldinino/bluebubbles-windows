@@ -1,14 +1,16 @@
+using System.Net;
 using System.Net.Http.Headers;
 using System.Text.Json;
 using BlueBubbles.Core.Models;
+using BlueBubbles.Core.Services.Http;
 using BlueBubbles.Core.Utils;
 
 namespace BlueBubbles.Core.Services;
 
 public class ServerDiscoveryService : IServerDiscoveryService
 {
-    private readonly IBlueBubblesApiService _api;
     private readonly HttpClient _httpClient;
+    private static readonly TimeSpan PingTimeout = TimeSpan.FromSeconds(15);
 
     private const string DesktopClientId =
         "500464701389-18rfq995s6dqo3e5d3n2e7i3ljr0uc9i.apps.googleusercontent.com";
@@ -22,11 +24,7 @@ public class ServerDiscoveryService : IServerDiscoveryService
         "https://www.googleapis.com/auth/datastore"
     ];
 
-    public ServerDiscoveryService(IBlueBubblesApiService api, HttpClient httpClient)
-    {
-        _api = api;
-        _httpClient = httpClient;
-    }
+    public ServerDiscoveryService(HttpClient httpClient) => _httpClient = httpClient;
 
     public string BuildGoogleOAuthUrl(string state)
     {
@@ -144,15 +142,23 @@ public class ServerDiscoveryService : IServerDiscoveryService
         return null;
     }
 
+    // No credentials are sent: an answer that refuses them still shows the server is there.
     private async Task<bool> CheckReachabilityAsync(string serverUrl, CancellationToken ct)
     {
         try
         {
-            _api.OriginOverride = serverUrl;
-            var response = await _api.PingAsync(ct);
-            return response.Status == 200;
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            timeout.CancelAfter(PingTimeout);
+            using var request = new HttpRequestMessage(HttpMethod.Get, $"{serverUrl}/api/v1/ping");
+            ProxyHeaderHandler.AddTunnelHeaders(request);
+            using var response = await _httpClient.SendAsync(request, timeout.Token);
+            return response.StatusCode is HttpStatusCode.OK or HttpStatusCode.Unauthorized
+                or HttpStatusCode.TooManyRequests;
         }
-        catch { return false; }
-        finally { _api.OriginOverride = null; }
+        catch (Exception ex)
+        {
+            AppLog.Debug(LogCategory.OAuth, $"Reachability check failed: {ex.GetType().Name}");
+            return false;
+        }
     }
 }

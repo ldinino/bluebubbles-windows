@@ -404,10 +404,7 @@ public partial class App : Application
                 sp.GetRequiredService<AppSettings>()));
         services.AddSingleton<ITypingIndicatorService>(sp =>
             new TypingIndicatorService(sp.GetRequiredService<ISocketService>()));
-        services.AddSingleton<IServerDiscoveryService>(sp =>
-            new ServerDiscoveryService(
-                sp.GetRequiredService<IBlueBubblesApiService>(),
-                new HttpClient()));
+        services.AddSingleton<IServerDiscoveryService>(_ => new ServerDiscoveryService(new HttpClient()));
         services.AddSingleton<ISyncService, SyncService>();
         services.AddSingleton<IContactResolverService, ContactResolverService>();
 
