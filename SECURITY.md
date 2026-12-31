@@ -17,14 +17,14 @@ issue is always "update to the newest version."
 
 ## Reporting a vulnerability
 
-**Do not open a public issue for a security problem.**
+**Do not post the details of a security problem in public.**
 
-Use GitHub's private reporting instead:
-[**Report a vulnerability**](https://github.com/ldinino/bluebubbles-windows/security/advisories/new).
-That opens a private channel visible only to the maintainer.
+[**Open an issue**](https://github.com/ldinino/bluebubbles-windows/issues/new) asking for a private
+contact, with no details: no description of the problem, no steps and no logs. The maintainer
+will reply with a way to send them privately.
 
-Helpful things to include, if you have them: the affected version, what an attacker gains, the
-steps to reproduce, and whether you want credit in the published advisory.
+Helpful things to send privately, if you have them: the affected version, what an attacker gains,
+the steps to reproduce, and whether you want credit in the published advisory.
 
 Please give a reasonable window to ship a fix before disclosing publicly. Fixes are published as
 a normal release plus a [GitHub Security Advisory](https://github.com/ldinino/bluebubbles-windows/security/advisories).

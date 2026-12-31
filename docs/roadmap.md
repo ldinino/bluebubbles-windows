@@ -13,15 +13,12 @@ TEST-1, `UX1` UX-1, `S1` STRETCH-1, `SEC2` SEC-2, and `U1` is the in-app updater
 
 As of 2026-12-31. In a new Head Engineer chat, say "pick up from the roadmap".
 
-1. SEC-3: if no `fix/sec-3-hardening` PR exists, send the brief to Staff Engineer; once the PR is
-   up, audit it. Brief and findings are on the maintainer's machine, not in the repo:
+1. SEC-3: brief sent to Staff Engineer 2026-12-31. When the `fix/sec-3-hardening` PR is up, audit
+   it. Brief and findings are on the maintainer's machine, not in the repo:
    `%USERPROFILE%\.copilot\session-state\d32ac4bc-955a-472f-bdd2-547acbcdb426\files\`
    (`sec-3-brief.md`, `security-review-0.25.1.md`).
 2. Brief CHORE-3, then release 0.25.1 (SEC-2).
 3. Work down phase 1.
-
-Waiting on the maintainer: [SECURITY.md](../SECURITY.md) sends reporters to GitHub private
-reporting, which stays off. It needs a different instruction.
 
 ## Release state
 
