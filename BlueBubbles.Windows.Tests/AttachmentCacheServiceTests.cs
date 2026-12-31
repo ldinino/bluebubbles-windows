@@ -230,14 +230,44 @@ public class AttachmentCacheServiceTests : IDisposable
         Assert.Equal("attachment", Path.GetFileName(path));
     }
 
-    [Fact]
-    public async Task DownloadAsync_GuidWithSeparators_DoesNotEscapeTheCacheRoot()
+    [Theory]
+    [InlineData(@"../../evil")]
+    [InlineData("C:invented")]
+    public async Task DownloadAsync_GuidWithSeparators_DoesNotEscapeTheCacheRoot(string guid)
     {
         var (cache, api) = Create();
         api.DownloadAttachmentFunc = _ => Task.FromResult(new byte[] { 1 });
 
-        var path = await cache.DownloadAsync(@"../../evil", "photo.jpg");
+        var path = await cache.DownloadAsync(guid, "photo.jpg");
 
-        Assert.StartsWith(_root, Path.GetFullPath(path), StringComparison.OrdinalIgnoreCase);
+        Assert.StartsWith(_root + Path.DirectorySeparatorChar, Path.GetFullPath(path), StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData(".")]
+    [InlineData("..")]
+    [InlineData("...")]
+    [InlineData(".. ")]
+    public async Task AttachmentGuid_NamingTheCacheRootOrItsParent_IsRejected(string guid)
+    {
+        // Nested, so that a failing run stays inside this test's own folder.
+        var parent = Path.Combine(_root, "parent");
+        var cacheRoot = Path.Combine(parent, "cache");
+        var api = new MockApiService { DownloadAttachmentFunc = _ => Task.FromResult(new byte[] { 1 }) };
+        var cache = new AttachmentCacheService(api, cacheRoot);
+        var beside = Path.Combine(parent, "beside.txt");
+        var inside = Path.Combine(cacheRoot, "inside.txt");
+        File.WriteAllText(beside, "x");
+        File.WriteAllText(inside, "x");
+
+        await cache.InvalidateAsync(guid);
+
+        Assert.True(File.Exists(beside));
+        Assert.True(File.Exists(inside));
+        Assert.Null(cache.GetCachedPath(guid));
+        Assert.Null(await cache.SeedFromLocalFileAsync(guid, beside));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => cache.DownloadAsync(guid, "photo.jpg"));
+        Assert.Equal(0, api.DownloadAttachmentCalls);
     }
 }

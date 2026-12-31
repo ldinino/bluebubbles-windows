@@ -112,6 +112,9 @@ public class AttachmentCacheService : IAttachmentCacheService
         var existing = GetCachedPath(attachmentGuid);
         if (existing is not null) return existing;
 
+        var dir = GetAttachmentDir(attachmentGuid)
+            ?? throw new InvalidOperationException("The attachment identifier is not usable.");
+
         await _downloadGate.WaitAsync();
         try
         {
@@ -125,7 +128,6 @@ public class AttachmentCacheService : IAttachmentCacheService
                 throw new InvalidOperationException(
                     $"The server returned no data for attachment {attachmentGuid}.");
 
-            var dir = GetAttachmentDir(attachmentGuid);
             Directory.CreateDirectory(dir);
 
             var fileName = SanitizeFileName(transferName) ?? "attachment";
@@ -165,9 +167,9 @@ public class AttachmentCacheService : IAttachmentCacheService
 
         // The source can be a transient file (e.g. a clipboard-paste temp) — tolerate it
         // disappearing; the attachment is still downloadable from the server later.
-        if (!File.Exists(sourceFilePath)) return null;
-
         var dir = GetAttachmentDir(attachmentGuid);
+        if (dir is null || !File.Exists(sourceFilePath)) return null;
+
         Directory.CreateDirectory(dir);
 
         var fileName = SanitizeFileName(Path.GetFileName(sourceFilePath)) ?? "attachment";
@@ -217,10 +219,12 @@ public class AttachmentCacheService : IAttachmentCacheService
             .Sum(f => f.Length);
     }
 
-    private string GetAttachmentDir(string attachmentGuid)
+    // Null when the identifier cannot name a folder of its own inside the cache.
+    private string? GetAttachmentDir(string attachmentGuid)
     {
-        var safe = attachmentGuid.Replace('/', '_').Replace('\\', '_');
-        return Path.Combine(_cacheRoot, safe);
+        var safe = attachmentGuid.Replace('/', '_').Replace('\\', '_').Replace(':', '_');
+        // Windows drops trailing dots and spaces, so a name of only those names no folder of its own.
+        return safe.TrimEnd('.', ' ').Length == 0 ? null : Path.Combine(_cacheRoot, safe);
     }
 
     private static string? SanitizeFileName(string? name)
