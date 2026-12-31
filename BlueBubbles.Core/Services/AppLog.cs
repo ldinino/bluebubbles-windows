@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using System.Text.RegularExpressions;
 
 namespace BlueBubbles.Core.Services;
 
@@ -16,7 +17,7 @@ public enum LogCategory { App, Socket, Sync, Firebase, OAuth, Contacts, Api, Ui 
 /// appends to a rolling per-day text file under <c>%LocalAppData%\BlueBubbles\logs\</c>.
 /// Logging must never throw — all file IO is best-effort and swallows exceptions.
 /// </summary>
-public static class AppLog
+public static partial class AppLog
 {
     private static readonly List<string> _entries = new();
     private static readonly object _lock = new();
@@ -45,6 +46,10 @@ public static class AppLog
 
     private static string? _logDir;
     private static DateTime _currentLogDate = DateTime.MinValue;
+
+    // Credential values in a URL query. Anchored on ? or &, so "guid=..." elsewhere is left alone.
+    [GeneratedRegex(@"(?<=[?&](?:guid|password|access_token|auth|key)=)[^&\s]+", RegexOptions.IgnoreCase)]
+    private static partial Regex SecretQueryValue();
 
     /// <summary><c>%LocalAppData%\BlueBubbles\logs</c> — matches the app's data-dir convention.</summary>
     public static string LogDirectory => _logDir ??= Path.Combine(
@@ -104,7 +109,7 @@ public static class AppLog
         if (level < MinLevel) return;
 
         var now = DateTime.Now;
-        var entry = FormatLine(now, level, category, message);
+        var entry = FormatLine(now, level, category, SecretQueryValue().Replace(message, "***"));
 
         lock (_lock)
         {
