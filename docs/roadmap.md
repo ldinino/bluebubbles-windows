@@ -1,74 +1,124 @@
 # Roadmap
 
-Item IDs are stable; code comments cite them. Defect records are in [bugs.md](bugs.md).
+Plan and status. Defect records are in [bugs.md](bugs.md).
+
+**IDs** are a kind and a number: BUG, FEAT, SEC, TEST, DOC, CHORE, REFACTOR, CLEANUP, UX,
+STRETCH. Numbers are never reused. Older code comments and commits use short forms with the same
+numbers: `B7` is BUG-7, `F5` FEAT-5, `A2` CLEANUP-2, `W1` REFACTOR-1, `H3` CHORE-3, `T1`
+TEST-1, `UX1` UX-1, `S1` STRETCH-1, `SEC2` SEC-2, and `U1` is the in-app updater.
+
+**Every change** keeps the docs and [`.github/`](../.github) current.
 
 ## Release state
 
-Latest release: **0.25.0** (`v0.25.0`, 2026-08-29). `main` is at 0.25.1, unreleased (SEC2).
+Latest release: **0.25.0** (`v0.25.0`, 2026-08-29). `main` is at 0.25.1, unreleased.
 
-## Next
+| Next releases | Contents |
+|---|---|
+| 0.25.1 | Phase 1 security update: .NET 10 (merged), security fixes, toolchain update |
+| 0.30.0 | Phases 2 and 3. Requested as "0.3"; 0.3.0 would sort below 0.25.1, so the updater would never offer it |
 
-1. **SEC2** Release 0.25.1; on hold by the maintainer (2026-12-31). The move to .NET 10 LTS is
-   merged (PR 20, `c639adb`; 648 tests pass on `main`; Dependabot alerts 1 and 2 fixed). Until it
-   ships, 0.25.0 installs stay on unsupported .NET 8 and System.Text.Json 10.0.8 (two high
-   advisories). Before releasing: run a fresh dry run (its artifact lasts 7 days), install that
-   Setup.exe over 0.25.0, and check settings, pins, mutes and toast click, reply and reaction.
-2. **H3** Windows App SDK 2.0.1 -> 2.7.x (support requires the latest patch), with
-   CommunityToolkit.WinUI 8.3 and Windows SDK BuildTools. 2.6.4 fixes the missing Insights
-   resource DLL, so the vendored copy should go, which may unblock S1. Needs a toast-click check.
-   Until then, do not merge a Dependabot group PR that bumps the Windows App SDK.
-3. **B21, B20, B22** (launch sync and read state; see [bugs.md](bugs.md)). Fix B21 with or before
-   B20.
-4. Record the updater's first real run (U1). The 0.24.0 -> 0.25.0 hop (download, digest verify,
-   launch, SmartScreen) has no recorded result. The SEC2 release is the next chance. Needs the
-   maintainer.
+## Phase 0: branch pruning
 
-## Ahead
+- **CHORE-5** Prune branches. Local is clean: only `main`, one worktree, no stashes (2026-12-31).
+  Remote, waiting on the maintainer: `imessage-win` (unmerged research workspace) and Dependabot
+  PRs 19 (obsolete: bumps a package the .NET 10 move removed) and 21 (superseded by CHORE-3; do
+  not merge).
 
-**Features**
+## Phase 1: security update (0.25.1) and project hygiene
 
-- **F2** Audio messages: record and send voice memos. Inbound audio already plays.
-- **F4** Scheduled send: recurring schedules (wire format already supports
+In working order. Only SEC-3, CHORE-3 and SEC-2 gate 0.25.1.
+
+1. **SEC-3** Security review fixes. Review done 2026-12-31 at `708790d`; findings are held
+   privately until 0.25.1 ships. Next: Staff Engineer slice.
+2. **CHORE-3** Toolchain update: Windows App SDK 2.0.1 -> 2.7.x (support requires the latest
+   patch), CommunityToolkit.WinUI 8.3, Windows SDK BuildTools and release pipeline hardening.
+   2.6.4 fixes the missing Insights resource DLL, so the vendored copy should go, which may
+   unblock STRETCH-1. Needs a toast-click check.
+3. **SEC-2** Release 0.25.1 after SEC-3 and CHORE-3. Until then 0.25.0 installs stay on
+   unsupported .NET 8 and System.Text.Json 10.0.8 (two high advisories). Before releasing: fresh
+   dry run (its artifact lasts 7 days), install that Setup.exe over 0.25.0, check settings, pins,
+   mutes and toast click, reply and reaction. Record the updater's first real run (the 0.24.0 ->
+   0.25.0 hop has no recorded result).
+4. **TEST-2** Evaluate the tests and condense what we don't need.
+5. **CHORE-6** Remove Claude Code remnants.
+6. **CHORE-7** Check the dev machine's installed dependencies; uninstall what the project doesn't
+   need, after the maintainer approves the list.
+7. **CHORE-8** Clone and build on any machine: drop unneeded local files (`.TRASH/`), commit what
+   is needed, document the dependency shortlist.
+8. **CHORE-9** Review the build, build-and-run and publish scripts with the updated toolchain:
+   portable, consistent, secure, one-click, and documented where not one-click.
+9. **REFACTOR-4** Organize folders (source, tests, debug builds) and update scripts, dependencies
+   and docs. Move short IDs in code, script and workflow comments to the new form.
+10. **DOC-1** One build and install document, replacing INSTALL.md.
+11. **DOC-2** Merge WRITING-GUIDE.md and release-notes.md.
+12. **DOC-3** Merge scope.md, DESIGN.md and PROTOCOL.md.
+13. **DOC-4** Readable IDs. Done in the docs 2026-12-31; comments follow with REFACTOR-4.
+
+## Phase 2: fixtures, README, logging, settings, sync (0.30.0)
+
+- **FEAT-7** Reusable fixture mode with invented data, for debugging and hero shots. It needs its
+  own data folder: dev builds share `%LOCALAPPDATA%\BlueBubbles` with the installed app.
+- **DOC-5** Rewrite the README for users, with hero shots, following the writing guide.
+- **FEAT-8** Better, opt-in logging; better server log retrieval (find out whether debug logs can
+  be enabled or parsed remotely).
+- **CLEANUP-4** Clean up settings and remove the archive feature (archived chats must reappear in
+  the list). No persistent notices that cannot be dismissed (Backup export and Private API pages).
+- **REFACTOR-5** Threading and conversation list: performance, flicker, BUG-23.
+- **REFACTOR-6** Database: drift after long periods forces resyncs. Remote delete sync-down and
+  true-ups. Includes BUG-21, BUG-20 (fix BUG-21 with or before it) and BUG-22.
+
+## Phase 3: attachments, look and feel (0.30.0)
+
+- **FEAT-9** Attachment UX: copy and paste, drag and drop, videos, preview labels, thread grid
+  history.
+- **UX-2** Chrome, responsiveness, frame rate, resource use and bubble appearance (color, shape,
+  texture, spacing).
+- **BUG-24** LAN detection fails in setup and when switching connection method in Settings.
+- **UX-3** Whole-project UX pass, including the UX-1 copy pass.
+- **BUG-25** Avatars look crunchy when scaled down and flicker on first render.
+- **BUG-26** Context menu is offset from the pointer on short sent messages.
+- **FEAT-10** Unread badges: check them, and see whether Windows can draw them without changing
+  packaging or signing (`BadgeUpdateManager` needs package identity).
+
+## Backlog (no phase)
+
+- **FEAT-2** Audio messages: record and send voice memos. Inbound audio already plays.
+- **FEAT-4** Scheduled send: recurring schedules (wire format already supports
   `{ type: "recurring", interval, intervalType }`) and scheduling a reply (plumbed, no UI).
-
-**Structure**
-
-- **W2 (deferred):** wire DTOs double as the domain model (the real portability debt);
-  `BackupSettingsPage` and `AboutSettingsPage` resolve services in constructors; `NewChatViewModel`
-  and `SetupViewModel` hold `ISocketService` directly.
-- **W1 (watch):** measure whether unlocked `SaveChangesAsync` calls actually collide before
+- **REFACTOR-2** (deferred) Wire DTOs double as the domain model (the real portability debt);
+  `BackupSettingsPage` and `AboutSettingsPage` resolve services in constructors;
+  `NewChatViewModel` and `SetupViewModel` hold `ISocketService` directly.
+- **REFACTOR-1** (watch) Measure whether unlocked `SaveChangesAsync` calls actually collide before
   touching locking.
-- **T1** Test gaps: some network and UI-thread services (for example `SocketService`,
-  `FirebaseService`, `LinkPreviewService`) have no dedicated tests. Add seams when one regresses.
-
-**Small follow-ups**
-
-- **UX1:** copy pass to align existing strings with [WRITING-GUIDE.md](WRITING-GUIDE.md), starting
-  with its copy-edit table. The unfocused-chats notification label and the setup-complete text are
+- **TEST-1** Some network and UI-thread services (for example `SocketService`, `FirebaseService`,
+  `LinkPreviewService`) have no dedicated tests. Add seams when one regresses.
+- **UX-1** Align existing strings with [WRITING-GUIDE.md](WRITING-GUIDE.md), starting with its
+  copy-edit table. The unfocused-chats notification label and the setup-complete text are
   inaccurate, not just off-style (source read, 2026-12-31).
-- **B10:** local add/remove participant refreshes from cache with no payload; check the details
-  pane.
-- **B12:** `OnNewMessageReceived` de-duplicates bubbles only, so a double-delivered group event
+- **CHORE-2** Decide which internal and agent docs to polish for public readers.
+- **CHORE-4** Upgrades with no known advisory: SocketIOClient 4.x (wire behavior), xunit v3 (2.x
+  is deprecated), Inno Setup 6.7.4 (not yet in winget or Chocolatey) and 7.x.
+- **STRETCH-1** ARM64: re-vendor `Microsoft.WindowsAppRuntime.Insights.Resource.dll` per RID and
+  validate the installed build on real ARM hardware. `publish.ps1` blocks ARM64 until then.
+
+Follow-ups on closed work:
+
+- **BUG-10** Local add or remove participant refreshes from cache with no payload; check the
+  details pane.
+- **BUG-12** `OnNewMessageReceived` de-duplicates bubbles only, so a double-delivered group event
   could render twice; the tile preview may look odd when the newest row is a system event.
-- **F6:** the export attachment-copy path is unverified against real cached photos.
-- **B2g:** watch fast scrolling now that downloads follow the viewport.
-
-**Hygiene and release**
-
-- **H2:** decide which internal and agent docs to polish for public readers.
-- **H4:** upgrades with no known advisory, deferred: SocketIOClient 4.x (wire behavior), xunit v3
-  (2.x is deprecated), Inno Setup 6.7.4 (not yet in winget or Chocolatey) and 7.x.
-- **S1** (stretch) ARM64: re-vendor `Microsoft.WindowsAppRuntime.Insights.Resource.dll` per RID
-  and validate the installed build on real ARM hardware. `publish.ps1` blocks ARM64 until then.
+- **FEAT-6** The export attachment-copy path is unverified against real cached photos.
+- **BUG-2g** Watch fast scrolling now that downloads follow the viewport.
 
 ## Done
 
 | Release | Date | Contents |
 |---|---|---|
-| 0.25.0 | 2026-08-29 | W1b, W1c, W1a-2, W2, W3 (one writer per entity, transport cleanup, dead scaffolding, single announcer); B2b draw timing; B2c, B2n, B8, B10, B11, B12; F6 export; B2d, B9 closed by investigation |
-| 0.24.0 | 2026-08-23 | B7 duplicate attachments; F5 toast actions; U1 in-app updater |
-| 0.23.0 | 2026-08-13 | B1, B2 family, B4-B6; A1-A3 removed unused settings; W1a message writer; B3 won't fix |
-| 0.22.5 | 2026-07-28 | SEC1 server password no longer written to `settings.json` |
-| 0.21.0-0.21.2 | 2026-06 | B11-B19; F1 scheduled send; F3 taskbar badge; server-authoritative sync |
-| 0.20.2-0.20.4 | 2026-06 | B1-B10 and DP1-DP5 |
+| 0.25.0 | 2026-08-29 | REFACTOR-1b, 1c, 1a-2, 2, 3 (one writer per entity, transport cleanup, dead scaffolding, single announcer); BUG-2b draw timing; BUG-2c, 2n, 8, 10, 11, 12; FEAT-6 export; BUG-2d, 9 closed by investigation |
+| 0.24.0 | 2026-08-23 | BUG-7 duplicate attachments; FEAT-5 toast actions; in-app updater |
+| 0.23.0 | 2026-08-13 | BUG-1, BUG-2 family, BUG-4 to 6; CLEANUP-1 to 3 removed unused settings; REFACTOR-1a message writer; BUG-3 won't fix |
+| 0.22.5 | 2026-07-28 | SEC-1 server password no longer written to `settings.json` |
+| 0.21.0-0.21.2 | 2026-06 | BUG-11 to 19 (earlier numbering); FEAT-1 scheduled send; FEAT-3 taskbar badge; server-authoritative sync |
+| 0.20.2-0.20.4 | 2026-06 | BUG-1 to 10 (earlier numbering) and DP1-DP5 |
 | up to 0.20.1 | 2026-06 | original phased build (foundation through settings and polish), notifications, sync, avatars, in-app video, release workflow |

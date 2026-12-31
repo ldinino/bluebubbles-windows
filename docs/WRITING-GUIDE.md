@@ -316,6 +316,6 @@ The app should feel like a Windows app, not a mobile client on a desktop (see
 ### Transition note
 
 Most current surfaces predate this guide. Apply it to all new and changed user-facing text. Align
-existing strings as screens change, or in the copy pass tracked as UX1 in
+existing strings as screens change, or in the copy pass tracked as UX-1 in
 [roadmap.md](roadmap.md). Interface strings are English literals; localization is still an open
 decision in [scope.md](scope.md).

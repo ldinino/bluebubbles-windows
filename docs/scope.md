@@ -12,8 +12,8 @@ iMessage on the desktop, at home on Windows 11. Free and non-commercial.
 
 - Messaging: text, attachments, tapbacks, replies, edit, unsend, delete, typing indicators, read
   state, scheduled send.
-- Conversations: pin, archive, search, merged contacts, groups (create, rename, participants,
-  photo, leave).
+- Conversations: pin, search, merged contacts, groups (create, rename, participants, photo,
+  leave).
 - Connection: Firebase discovery or manual URL, reconnect, LAN shortcut.
 - Windows integration: toasts with actions, tray, taskbar badge, launch at sign-in, in-app
   updater, x64 installer.
@@ -28,13 +28,15 @@ iMessage on the desktop, at home on Windows 11. Free and non-commercial.
 - Code signing. The SmartScreen prompt is accepted.
 - MSIX or Store packaging.
 - AppleScript send paths.
-- An app-side OTP "Copy code" button (the platform's job; see bugs B3).
+- An app-side OTP "Copy code" button (the platform's job; BUG-3).
+- Archiving conversations (maintainer, 2026-12-31; the current feature is being removed,
+  CLEANUP-4).
 - Server changes: this repository is a client only.
 
 ## Deferred
 
 - Sticker and Digital Touch rendering, message and screen effects.
-- ARM64 builds (blocked; roadmap S1).
+- ARM64 builds (blocked; roadmap STRETCH-1).
 
 ## Acceptance criteria
 
@@ -48,7 +50,7 @@ A change is done when it is merged to `main` and:
 
 ## Open decisions
 
-- **B2n:** should auto-download force-download iCloud-purged attachments on a 500?
+- **BUG-2n:** should auto-download force-download iCloud-purged attachments on a 500?
   Recommendation: no, because the Mac would fetch photos nobody looked at. Middle ground: force
   only on full-screen open.
 - **Send outbox:** a durable outbox (retry, survives a crash) was built and then deferred; it

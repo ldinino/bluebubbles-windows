@@ -10,7 +10,7 @@ live-server or installed-app behavior. Wire behavior is in [PROTOCOL.md](PROTOCO
 - `dotnet test` once ran a stale Core assembly after a mutation, so the mutant "survived"
   (2026-08-23). Build the mutated project explicitly; filter to the test and read its duration.
 - In-memory SQLite awaits complete synchronously, so not awaiting a task does not reproduce a
-  race. Snapshot before the call and assert on the snapshot (B10).
+  race. Snapshot before the call and assert on the snapshot (BUG-10).
 - Fixed `Task.Delay` waits sized just above a production delay are the main flake source. Await
   `Task.WhenAny(tcs.Task, Task.Delay(5000))`; to prove a delay exists, assert nothing fired below
   it. CI runs Release; a Debug-only pass can still fail there (first 0.24.0 release attempt).
@@ -87,14 +87,14 @@ live-server or installed-app behavior. Wire behavior is in [PROTOCOL.md](PROTOCO
   detector quality.
 - **2026-08-23, no rewrite.** An architecture audit (at `34f439f`) found specific, measurable
   fragility (many writers per entity) and small portability debt (about 10 files). The fix was one
-  writer per entity (W1). Do not reopen without new measurements, and do not quote audit counts as
-  settled: its enumerations were repeatedly wrong.
-- **2026-08-23,** a B7 cache repair ran against the maintainer's live cache during an agent's
+  writer per entity (REFACTOR-1). Do not reopen without new measurements, and do not quote audit
+  counts as settled: its enumerations were repeatedly wrong.
+- **2026-08-23,** a BUG-7 cache repair ran against the maintainer's live cache during an agent's
   build-and-run. Never run data repairs or migrations on live data before review.
-- **2026-08-29,** B8 deliberately over-signals: any pruned row reloads the list. Comparing the
+- **2026-08-29,** BUG-8 deliberately over-signals: any pruned row reloads the list. Comparing the
   newest message before and after would cost two extra queries on every reconcile, so do not
   "optimize" it without new measurements.
-- **2026-08-29,** FaceTime and Find My scaffolding deleted (W3), including the unused
+- **2026-08-29,** FaceTime and Find My scaffolding deleted (REFACTOR-3), including the unused
   `imessage-aliases-removed` chain (a small revert if wanted).
 - **2026-10-23,** a Windows rustpush feasibility audit (PR 18, branch `imessage-win`,
   `docs/NOTES.md` there) was blocked: no reproducible Windows x64 input set.
@@ -105,10 +105,16 @@ live-server or installed-app behavior. Wire behavior is in [PROTOCOL.md](PROTOCO
   -145577 (fixed in 3.54.0). An earlier version of this note said no advisory was found; NuGet
   audit does not flag these, so check sqlite.org/cves.html as well. A self-contained publish
   bundles the runtime patch its SDK knows, so the SDK used in CI decides what users run; the
-  runtime is not a declared package, so do not rely on package alerts to catch a stale one. SEC2
+  runtime is not a declared package, so do not rely on package alerts to catch a stale one. SEC-2
   targets .NET 10, not 11: both end support on 2028-11-14, and 10 is LTS.
 - **2026-12-31,** .NET 10 merged (PR 20). EF Core 10 sends each element of a `Contains` list as
   its own SQLite parameter and fails past 32,766 (`too many SQL variables`), so
   `BlueBubblesDbContext` keeps the single JSON parameter (`ParameterTranslationMode.Parameter`).
   EF 8 and EF 10 create identical schemas, and client-only fields seeded by EF 8 survived under
   EF 10 (invented data).
+- **2026-12-31,** security review of `708790d` (SEC-3). The repository is public, so findings stay
+  private until the release that fixes them ships. Checked clean: git history of all branches
+  (invented fixtures only), NuGet audit, no TLS validation overrides, updater digest and host
+  checks, bundled SQLite 3.54.0, vendored DLL signature.
+- **2026-12-31,** the maintainer set a phased plan ([roadmap.md](roadmap.md)) with readable IDs and
+  decided to remove archiving (CLEANUP-4).

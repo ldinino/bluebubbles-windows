@@ -33,7 +33,7 @@ can also check from inside the app under **Settings → About**.
 
 > arm64 publishing is intentionally blocked: the vendored `Insights.Resource.dll` is x64-only,
 > so an arm64 build would ship with silently broken toast activation (see
-> [roadmap item S1](docs/roadmap.md)).
+> [roadmap item STRETCH-1](docs/roadmap.md)).
 
 This publishes the app unpackaged + self-contained and wraps it with **Inno Setup** into
 `dist\BlueBubbles-Setup-<version>-<arch>.exe`. Inno Setup is required:
