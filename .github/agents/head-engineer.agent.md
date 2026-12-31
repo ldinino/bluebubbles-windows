@@ -77,7 +77,7 @@ bodies, and `/docs`.
   observations, assumptions, decisions, verified gotchas and handoffs. Notes are not
   scope approval or proof of live-server or installed-app behavior.
 - [WRITING-GUIDE.md](../../docs/WRITING-GUIDE.md): user-facing copy and UX writing.
-  Pending the maintainer's guide; once it lands, enforce it on copy and interface reviews.
+  Enforce it on copy and interface reviews.
 - [release-notes.md](../../docs/release-notes.md): required format for every GitHub
   Release body.
 - [Instruction files](../instructions): C#, WinUI, testing and security rules.

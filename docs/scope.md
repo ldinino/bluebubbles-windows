@@ -55,5 +55,3 @@ A change is done when it is merged to `main` and:
   needs a live-server pass.
 - **Localization:** the old instruction files required `.resw` for every string, but none exist.
   Adopt it or drop it.
-- **Writing guide:** the maintainer's current guide is to be adapted in
-  [WRITING-GUIDE.md](WRITING-GUIDE.md).

@@ -32,6 +32,9 @@ Latest release: **0.25.0** (`v0.25.0`, 2026-08-29). As of 2026-12-31, `main` has
 
 **Small follow-ups**
 
+- **UX1:** copy pass to align existing strings with [WRITING-GUIDE.md](WRITING-GUIDE.md), starting
+  with its copy-edit table. The unfocused-chats notification label and the setup-complete text are
+  inaccurate, not just off-style (source read, 2026-12-31).
 - **B10:** local add/remove participant refreshes from cache with no payload; check the details
   pane.
 - **B12:** `OnNewMessageReceived` de-duplicates bubbles only, so a double-delivered group event
