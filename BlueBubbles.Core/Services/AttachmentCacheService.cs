@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using BlueBubbles.Core.Utils;
 
 namespace BlueBubbles.Core.Services;
 
@@ -40,7 +41,9 @@ public class AttachmentCacheService : IAttachmentCacheService
             long length;
             try { length = new FileInfo(path).Length; }
             catch { continue; }
-            if (length > 0) return path;
+            if (length <= 0) continue;
+            MarkOfTheWeb.Apply(path); // files cached by older builds have no mark yet
+            return path;
         }
         return null;
     }
@@ -144,6 +147,7 @@ public class AttachmentCacheService : IAttachmentCacheService
         try
         {
             await File.WriteAllBytesAsync(tempPath, bytes);
+            MarkOfTheWeb.Apply(tempPath); // before the rename, so the file never appears unmarked
             File.Move(tempPath, filePath, overwrite: true);
         }
         catch

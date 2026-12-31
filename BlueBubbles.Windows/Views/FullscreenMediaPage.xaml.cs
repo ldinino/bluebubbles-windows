@@ -1,3 +1,4 @@
+using BlueBubbles.Core.Utils;
 using BlueBubbles.Windows.ViewModels;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -75,12 +76,11 @@ public sealed partial class FullscreenMediaPage : Page
 
         DispatcherQueue.TryEnqueue(async () =>
         {
-            try
-            {
-                var file = await StorageFile.GetFileFromPathAsync(_localPath);
-                await global::Windows.System.Launcher.LaunchFileAsync(file);
-            }
-            catch { }
+            // Nobody clicked for this launch, so only a video file gets it.
+            if (FileLaunchPolicy.IsVideoFile(_localPath))
+                await Helpers.ExternalFileOpener.OpenAsync(_localPath);
+            else
+                await Helpers.ExternalFileOpener.ShowInFolderAsync(_localPath);
 
             if (Frame.CanGoBack) Frame.GoBack();
         });
@@ -173,6 +173,7 @@ public sealed partial class FullscreenMediaPage : Page
         {
             var bytes = await System.IO.File.ReadAllBytesAsync(_localPath);
             await FileIO.WriteBytesAsync(file, bytes);
+            MarkOfTheWeb.Apply(file.Path); // only the bytes were copied, not the mark
         }
         catch { }
     }

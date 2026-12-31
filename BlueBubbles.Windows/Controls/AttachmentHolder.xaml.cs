@@ -363,7 +363,7 @@ public sealed partial class AttachmentHolder : UserControl
     private void OnAudioPlayClick(object sender, RoutedEventArgs e)
     {
         if (_vm?.LocalPath is null) return;
-        _ = global::Windows.System.Launcher.LaunchUriAsync(new Uri(_vm.LocalPath));
+        _ = Helpers.ExternalFileOpener.OpenAsync(_vm.LocalPath);
     }
 
     private async void OnTapped(object sender, Microsoft.UI.Xaml.Input.TappedRoutedEventArgs e)
@@ -382,12 +382,20 @@ public sealed partial class AttachmentHolder : UserControl
             return;
         }
 
-        try
+        // The play button opens the file from its own Click; the tap it also raises must not.
+        if (IsWithinPlayButton(e.OriginalSource as DependencyObject)) return;
+
+        await Helpers.ExternalFileOpener.OpenAsync(_vm.LocalPath);
+    }
+
+    private bool IsWithinPlayButton(DependencyObject? node)
+    {
+        while (node is not null)
         {
-            var file = await global::Windows.Storage.StorageFile.GetFileFromPathAsync(_vm.LocalPath);
-            await global::Windows.System.Launcher.LaunchFileAsync(file);
+            if (ReferenceEquals(node, AudioPlayBtn)) return true;
+            node = VisualTreeHelper.GetParent(node);
         }
-        catch { }
+        return false;
     }
 
     private Frame? FindParentFrame()

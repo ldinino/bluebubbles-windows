@@ -170,6 +170,32 @@ public class AttachmentCacheServiceTests : IDisposable
         await Assert.ThrowsAsync<HttpRequestException>(() => plain);
     }
 
+    private const string ZoneStream = ":Zone.Identifier";
+
+    [Fact]
+    public async Task DownloadAsync_TagsTheFileAsFromTheInternet()
+    {
+        var (cache, api) = Create();
+        api.DownloadAttachmentFunc = _ => Task.FromResult(new byte[] { 1 });
+
+        var path = await cache.DownloadAsync("guid-tagged", "notes.txt");
+
+        Assert.Contains("ZoneId=3", await File.ReadAllTextAsync(path + ZoneStream));
+    }
+
+    [Fact]
+    public void GetCachedPath_TagsAFileCachedWithoutOne()
+    {
+        var (cache, _) = Create();
+        var dir = Path.Combine(_root, "guid-untagged");
+        Directory.CreateDirectory(dir);
+        File.WriteAllBytes(Path.Combine(dir, "notes.txt"), new byte[] { 1 });
+
+        var path = cache.GetCachedPath("guid-untagged");
+
+        Assert.Contains("ZoneId=3", File.ReadAllText(path + ZoneStream));
+    }
+
     [Fact]
     public async Task InvalidateAsync_RemovesCachedFileSoTheNextDownloadRefetches()
     {
