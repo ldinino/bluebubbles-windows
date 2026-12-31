@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net8.0-windows10.0.26100.0</TargetFramework>
+    <TargetFramework>net10.0-windows10.0.26100.0</TargetFramework>
     <TargetPlatformMinVersion>10.0.19041.0</TargetPlatformMinVersion>
     <RootNamespace>BlueBubbles.Windows</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
@@ -34,7 +34,7 @@
         - Minor (2nd octave): a small new feature -> +1.
         - Major (1st octave): DO NOT touch without explicit permission.
     -->
-    <Version>0.25.0</Version>
+    <Version>0.25.1</Version>
   </PropertyGroup>
 
   <ItemGroup>
@@ -74,16 +74,14 @@
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
     <PackageReference Include="CommunityToolkit.WinUI.Animations" Version="8.2.251219" />
     <PackageReference Include="CommunityToolkit.WinUI.Controls.SettingsControls" Version="8.2.251219" />
-    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.8" />
-    <PackageReference Include="Microsoft.Extensions.Http" Version="10.0.8" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Extensions.Http" Version="10.0.16" />
     <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.28000.1839" />
     <PackageReference Include="Microsoft.WindowsAppSDK" Version="2.0.1" />
-    <!-- GDI+ rendering for the taskbar unread-badge overlay icon (BadgeIconRenderer). Pinned to
-         the 8.0.x line matching the net8.0 TFM — the 10.x package pulls 10.0 versions of
-         System.Collections.Immutable/System.Reflection.Metadata that conflict (MSB3277). -->
-    <PackageReference Include="System.Drawing.Common" Version="8.0.28" />
+    <!-- GDI+ rendering for the taskbar unread-badge overlay icon (BadgeIconRenderer). -->
+    <PackageReference Include="System.Drawing.Common" Version="10.0.16" />
     <!-- DPAPI credential protection (works unpackaged, unlike PasswordVault). -->
-    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="8.0.0" />
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="10.0.16" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\BlueBubbles.Core\BlueBubbles.Core.csproj" />
