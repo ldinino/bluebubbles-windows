@@ -14,7 +14,7 @@
   #define MyArch "x64"
 #endif
 #ifndef MySourceDir
-  #define MySourceDir "..\BlueBubbles.Windows\bin\Release\net8.0-windows10.0.26100.0\win-x64\publish"
+  #define MySourceDir "..\BlueBubbles.Windows\bin\Release\net10.0-windows10.0.26100.0\win-x64\publish"
 #endif
 #ifndef MyOutputDir
   #define MyOutputDir "..\dist"

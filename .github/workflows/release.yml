@@ -26,15 +26,19 @@ permissions:
 jobs:
   build:
     runs-on: windows-latest
+    env:
+      # NuGet audit codes that block a release: advisory data unavailable, high and critical.
+      # Local builds keep them as warnings.
+      WarningsAsErrors: NU1900;NU1903;NU1904
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v6
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      # Install the exact SDK pinned in global.json so CI matches the local build
-      # toolchain (the SDK major affects the publish output layout publish.ps1 relies on).
+      # Installs the newest 10.x SDK at or above the global.json pin (rollForward latestMinor).
+      # The SDK decides the runtime users get, and its major affects the publish output layout.
       - name: Set up .NET SDK (from global.json)
-        uses: actions/setup-dotnet@v5
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           global-json-file: global.json
 
@@ -52,7 +56,7 @@ jobs:
           "version=$version" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
 
       # The release gate publish.ps1 itself does not have: run the unit tests first.
-      # The test project targets plain net8.0 (architecture-independent).
+      # The test project targets plain net10.0 (architecture-independent).
       - name: Run tests
         shell: pwsh
         run: dotnet test BlueBubbles.Windows.Tests/BlueBubbles.Windows.Tests.csproj -c Release
@@ -68,8 +72,9 @@ jobs:
         run: .\publish.ps1 -Platform x64 -Configuration Release
 
       # Belt-and-suspenders: fail loudly if the publish folder is missing a file that has
-      # bitten us before, or if Inno silently fell back to a zip instead of a Setup.exe.
-      - name: Verify installer + key bundled files
+      # bitten us before, if it bundles a stale .NET runtime, or if Inno silently fell back
+      # to a zip instead of a Setup.exe.
+      - name: Verify installer, bundled files and runtime
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
@@ -95,6 +100,17 @@ jobs:
           )
           $missing = $required | Where-Object { -not (Test-Path (Join-Path $pub $_)) }
           if ($missing) { Write-Error "Missing expected publish file(s):`n$($missing -join "`n")"; exit 1 }
+
+          # A self-contained publish bundles the runtime patch its SDK knows. The runtime is not
+          # a package, so no audit covers it: compare it with Microsoft's release index.
+          $index = Invoke-RestMethod -Uri "https://builds.dotnet.microsoft.com/dotnet/release-metadata/releases-index.json"
+          $latest = ($index.'releases-index' | Where-Object { $_.'channel-version' -eq '10.0' }).'latest-runtime'
+          if (-not $latest) { Write-Error "releases-index.json has no latest-runtime for 10.0"; exit 1 }
+          # ProductVersion carries a suffix, e.g. 10.0.1-servicing.12345.6+<commit>.
+          $coreLib = Get-Item (Join-Path $pub "System.Private.CoreLib.dll")
+          $bundled = ($coreLib.VersionInfo.ProductVersion -split '[-+]')[0]
+          if ($bundled -ne $latest) { Write-Error "Stale .NET runtime: payload has $bundled, latest 10.0 is $latest."; exit 1 }
+          Write-Host "OK: .NET runtime $bundled is current"
 
           if (-not (Get-ChildItem (Join-Path $pub "Assets/Sounds") -Filter *.wav -ErrorAction SilentlyContinue)) {
             Write-Error "No notification sound WAVs found in $pub/Assets/Sounds"; exit 1
@@ -131,7 +147,7 @@ jobs:
       # account-wide and unrelated to this build) abort the run before the release is cut.
       - name: Upload installer artifact
         continue-on-error: true
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: BlueBubbles-Setup-${{ steps.ver.outputs.version }}-x64
           path: |
@@ -142,7 +158,7 @@ jobs:
       # Only when explicitly requested: create a DRAFT release for the user to review.
       - name: Create draft GitHub Release
         if: ${{ inputs.publish_release }}
-        uses: softprops/action-gh-release@v3
+        uses: softprops/action-gh-release@4b16ca36ffa01f3b44351ceb81325d21f48602d5 # v3.1.1
         with:
           draft: true
           tag_name: v${{ steps.ver.outputs.version }}

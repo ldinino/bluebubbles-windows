@@ -53,6 +53,20 @@ public class MessagesServiceTests
         Assert.True(messages[0].DateCreated < messages[^1].DateCreated);
     }
 
+    // The thread reconcile passes every loaded bubble's GUID. SQLite caps a statement at 32,766
+    // parameters, so the list has to travel as one.
+    [Fact]
+    public async Task LoadByGuids_MoreThanSqliteParameterLimit_Succeeds()
+    {
+        var (svc, factory, _) = CreateService();
+        var chat = SeedChat(factory);
+        SeedMessages(factory, chat.Id, 1);
+        var guids = Enumerable.Range(0, 40_000).Select(i => $"msg-{i}").ToList();
+
+        Assert.Single(await svc.GetMessagesByGuidsAsync(guids));
+        Assert.Empty(await svc.LoadReactionsAsync(guids));
+    }
+
     // Sending a photo with a caption from iOS produces two messages carrying the SAME timestamp.
     // Date alone leaves their order to chance, which showed the caption above the photo.
     [Fact]

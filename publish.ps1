@@ -53,7 +53,7 @@ $root     = $PSScriptRoot
 $proj     = Join-Path $root 'BlueBubbles.Windows\BlueBubbles.Windows.csproj'
 $iss      = Join-Path $root 'installer\BlueBubbles.iss'
 $distDir  = Join-Path $root 'dist'
-$tfm      = 'net8.0-windows10.0.26100.0'
+$tfm      = 'net10.0-windows10.0.26100.0'
 $rid      = "win-$Platform"
 $binDir   = Join-Path $root "BlueBubbles.Windows\bin"
 # Expected publish dir. NOTE: whether MSBuild inserts a "$Platform" segment

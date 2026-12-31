@@ -6,7 +6,7 @@ namespace BlueBubbles.Core.Diagnostics;
 /// Per-session rollup of UI draw measurements: timed categories (decode start -> landed,
 /// thread-open -> first image visible) and plain counters (relayouts, cache hits, stale decodes),
 /// plus one-shot "phases" whose first completion wins.
-/// <para>Pure and UI-free on purpose: it lives in <c>BlueBubbles.Core</c> so the net8.0 test suite
+/// <para>Pure and UI-free on purpose: it lives in <c>BlueBubbles.Core</c> so the test suite
 /// can reach the rollup maths. The view layer only supplies samples. See B2b.</para>
 /// </summary>
 public sealed class PerfSession

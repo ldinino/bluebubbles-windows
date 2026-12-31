@@ -152,7 +152,7 @@ public class LogExportTests : IDisposable
 
         using var zip = ZipFile.OpenRead(_zipPath);
         Assert.NotNull(zip.GetEntry("_export-info.txt"));
-        Assert.Empty(zip.Entries.Where(e => e.Name.EndsWith(".log")));
+        Assert.DoesNotContain(zip.Entries, e => e.Name.EndsWith(".log"));
     }
 
     [Fact]

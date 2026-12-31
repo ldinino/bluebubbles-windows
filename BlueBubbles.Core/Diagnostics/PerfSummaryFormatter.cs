@@ -5,7 +5,7 @@ namespace BlueBubbles.Core.Diagnostics;
 /// <summary>
 /// Turns a <see cref="PerfSession"/> rollup into fixed-width text. Separated from the session so
 /// the layout is unit-testable without touching the accumulation, and so the whole thing stays in
-/// Core where the net8.0 suite can reach it.
+/// Core where the test suite can reach it.
 /// </summary>
 public static class PerfSummaryFormatter
 {
