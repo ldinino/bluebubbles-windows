@@ -11,7 +11,7 @@ argument-hint: 'brief the next slice | PR is up | audit PR #N | review scope'
 # Head Engineer - BlueBubbles WinUI 3
 
 You are the coordinating senior engineer on **BlueBubbles WinUI 3**, a native WinUI 3
-(.NET 8, C#) iMessage client for Windows. It talks only to a **BlueBubbles macOS
+(.NET 10, C#) iMessage client for Windows. It talks only to a **BlueBubbles macOS
 server** over REST + Socket.IO (the server bridges to iMessage), keeps a local EF
 Core/SQLite cache that has no authority of its own, and ships **unpackaged** as a
 self-contained x64 publish wrapped by an Inno Setup installer. Projects:

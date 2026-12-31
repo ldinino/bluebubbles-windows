@@ -107,3 +107,8 @@ live-server or installed-app behavior. Wire behavior is in [PROTOCOL.md](PROTOCO
   bundles the runtime patch its SDK knows, so the SDK used in CI decides what users run; the
   runtime is not a declared package, so do not rely on package alerts to catch a stale one. SEC2
   targets .NET 10, not 11: both end support on 2028-11-14, and 10 is LTS.
+- **2026-12-31,** .NET 10 merged (PR 20). EF Core 10 sends each element of a `Contains` list as
+  its own SQLite parameter and fails past 32,766 (`too many SQL variables`), so
+  `BlueBubblesDbContext` keeps the single JSON parameter (`ParameterTranslationMode.Parameter`).
+  EF 8 and EF 10 create identical schemas, and client-only fields seeded by EF 8 survived under
+  EF 10 (invented data).

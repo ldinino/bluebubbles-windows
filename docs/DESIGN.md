@@ -15,7 +15,7 @@ Architecture, data model and behavior of the client. Wire details live in
 
 ## Platform and distribution
 
-- WinUI 3 (Windows App SDK), .NET 8, C#, CommunityToolkit.Mvvm. Windows 10 19041 or later.
+- WinUI 3 (Windows App SDK), .NET 10, C#, CommunityToolkit.Mvvm. Windows 10 19041 or later.
 - Unpackaged and self-contained, wrapped by Inno Setup (`installer/BlueBubbles.iss`): per-user,
   no UAC, installs to `%LocalAppData%\Programs\BlueBubbles` and upgrades in place. Unsigned, so
   first launch shows SmartScreen. x64 only.

@@ -5,7 +5,7 @@ Repository-wide instructions for GitHub Copilot: hard rules and pointers only. D
 
 ## What this is
 
-A native **WinUI 3 (.NET 8, C#)** iMessage client for Windows, ported from the BlueBubbles
+A native **WinUI 3 (.NET 10, C#)** iMessage client for Windows, ported from the BlueBubbles
 Flutter app. It talks only to a **BlueBubbles macOS server** over REST + Socket.IO; the server
 bridges to iMessage. The repository is **public**.
 

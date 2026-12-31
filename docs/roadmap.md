@@ -4,15 +4,15 @@ Item IDs are stable; code comments cite them. Defect records are in [bugs.md](bu
 
 ## Release state
 
-Latest release: **0.25.0** (`v0.25.0`, 2026-08-29). As of 2026-12-31, `main` has nothing newer.
+Latest release: **0.25.0** (`v0.25.0`, 2026-08-29). `main` is at 0.25.1, unreleased (SEC2).
 
 ## Next
 
-1. **SEC2** Move to .NET 10 LTS, clear open advisories, then release. .NET 8 left support on
-   2026-11-10. 0.25.0 ships runtime 8.0.30 and System.Text.Json 10.0.8 (two high Dependabot
-   alerts). Supersedes Dependabot PR 19. PR 20 audited at `e97c73e` (2026-12-31); merging needs
-   the maintainer's OK. Before releasing, a human installs the dry-run Setup.exe over 0.25.0 and
-   checks toast click, reply and reaction.
+1. **SEC2** Release 0.25.1; on hold by the maintainer (2026-12-31). The move to .NET 10 LTS is
+   merged (PR 20, `c639adb`; 648 tests pass on `main`; Dependabot alerts 1 and 2 fixed). Until it
+   ships, 0.25.0 installs stay on unsupported .NET 8 and System.Text.Json 10.0.8 (two high
+   advisories). Before releasing: run a fresh dry run (its artifact lasts 7 days), install that
+   Setup.exe over 0.25.0, and check settings, pins, mutes and toast click, reply and reaction.
 2. **H3** Windows App SDK 2.0.1 -> 2.7.x (support requires the latest patch), with
    CommunityToolkit.WinUI 8.3 and Windows SDK BuildTools. 2.6.4 fixes the missing Insights
    resource DLL, so the vendored copy should go, which may unblock S1. Needs a toast-click check.

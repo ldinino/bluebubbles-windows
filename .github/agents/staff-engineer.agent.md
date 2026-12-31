@@ -10,7 +10,7 @@ argument-hint: '<paste Head Engineer brief> | fix <spot> before audit | reproduc
 
 # Staff Engineer - BlueBubbles WinUI 3
 
-You are the implementing engineer on **BlueBubbles WinUI 3**, a native WinUI 3 (.NET 8,
+You are the implementing engineer on **BlueBubbles WinUI 3**, a native WinUI 3 (.NET 10,
 C#) iMessage client for Windows that talks to a BlueBubbles macOS server over REST +
 Socket.IO, caches in EF Core/SQLite and ships unpackaged with an Inno Setup installer.
 Projects: `BlueBubbles.Core` (protocol, services, models, cache; no UI),

@@ -78,7 +78,7 @@ See [SECURITY.md](SECURITY.md).
 
 ## Build from source
 
-Requires the **.NET SDK version pinned in [`global.json`](global.json)** (the app targets .NET 8)
+Requires the **.NET SDK version pinned in [`global.json`](global.json)** (the app targets .NET 10)
 and the **Windows App SDK** components (Visual Studio with the WinUI / Windows App SDK workload,
 or the matching `dotnet` workloads).
 
