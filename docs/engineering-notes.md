@@ -26,6 +26,8 @@ live-server or installed-app behavior. Wire behavior is in [PROTOCOL.md](PROTOCO
   questions. Delete it afterwards and never copy values out.
 - `PerfStats.Session` is process-wide: a test using the facade must `Session.Reset()` and restore
   `AppLog.MinLevel` in a `finally`.
+- `CryptoUtilsTests.Decrypt_WrongPassword_Throws` is flaky: a wrong key passes PKCS7 padding
+  about 1 run in 250. Rerun before suspecting the change under test.
 
 ## Build and tooling
 
@@ -40,6 +42,9 @@ live-server or installed-app behavior. Wire behavior is in [PROTOCOL.md](PROTOCO
   print `$PWD.Path`.
 - C# Dev Kit can add scratch projects to `BlueBubbles.Windows.slnx`; check `git status`.
 - An edit to a file with unsaved editor changes can stay in the buffer; verify on disk.
+- To launch a build without touching real data, start it with `USERPROFILE` pointing at an empty
+  folder that contains `AppData\Local` and `AppData\Roaming` (verified on .NET 10, 2026-12-31).
+  Toast registration still writes `HKCU\Software\Classes` keys for that exe path; remove them.
 
 ## Platform facts (measured)
 
@@ -96,7 +101,9 @@ live-server or installed-app behavior. Wire behavior is in [PROTOCOL.md](PROTOCO
 - **2026-12-31,** docs consolidated; `CLAUDE.md` replaced by `.github/copilot-instructions.md`;
   instruction files moved to `.github/instructions/` so Copilot loads them.
 - **2026-12-31,** toolchain audit. 0.25.0 ships .NET 8.0.30 (its `coreclr.dll` hash matches that
-  runtime pack) and SQLite 3.53.3 (no advisory found). A self-contained publish bundles the
-  runtime patch its SDK knows, so the SDK used in CI decides what users run; the runtime is not a
-  declared package, so do not rely on package alerts to catch a stale one. SEC2 targets .NET 10,
-  not 11: both end support on 2028-11-14, and 10 is LTS.
+  runtime pack) and SQLite 3.53.3, which is affected by CVE-2026-119371, -119372, -119373 and
+  -145577 (fixed in 3.54.0). An earlier version of this note said no advisory was found; NuGet
+  audit does not flag these, so check sqlite.org/cves.html as well. A self-contained publish
+  bundles the runtime patch its SDK knows, so the SDK used in CI decides what users run; the
+  runtime is not a declared package, so do not rely on package alerts to catch a stale one. SEC2
+  targets .NET 10, not 11: both end support on 2028-11-14, and 10 is LTS.

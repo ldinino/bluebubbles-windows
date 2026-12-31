@@ -5,9 +5,28 @@ bare ID refer to entries here or in [roadmap.md](roadmap.md). The full investiga
 git history (`docs/PUNCHLIST.md` and `docs/PUNCHLIST-ARCHIVE.md`, removed 2026-12-31).
 
 **IDs:** older releases reused numbers, so entries are grouped by series. Never reuse an ID; the
-next new bug is **B20**.
+next new bug is **B23**.
 
 ## Open and watching
+
+### B20: the one-time sync heal runs on every launch
+`SettingsService` neither saves nor loads `SyncModelVersion` or `LastUpdatedSync`, so every launch
+runs a full sync. That sync also restarts the updated-since watermark at "now", so an edit or unsend
+made while the app was closed is picked up only if it is in a chat's newest 100 messages. Source
+read, 2026-12-31; PR 20 reports the heal in 42 of 42 logged .NET 8 sessions. Fix B21 with or before
+it.
+
+### B21: the launch full sync and the socket-connect delta can collide
+Only delta against delta is guarded (`_isIncrementalSyncing`). Both can insert the same new
+message; the full sync then fails that chat with `UNIQUE constraint failed: Messages.Guid` and
+skips its window reconcile and paging watermark. B20's every-launch heal is what retries it today.
+Missing guard: source read, 2026-12-31. PR 20 reports the forced interleaving failing on EF 8 and
+EF 10 alike.
+
+### B22: restoring the last chat marks it read without focus
+`OnSelectedConversationChanged` calls `MarkChatReadAsync` with no focus check, and launch restores
+the last chat, so a start-minimized sign-in launch would likely send a read receipt. Source read,
+2026-12-31; not reproduced.
 
 ### B2j: four avatar decodes are discarded per launch
 Deliberate. Two queued relayouts 10-20 ms apart defeat the one-tick coalescer. Closing it needs
