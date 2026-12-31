@@ -8,9 +8,16 @@ Latest release: **0.25.0** (`v0.25.0`, 2026-08-29). As of 2026-12-31, `main` has
 
 ## Next
 
-1. Record the updater's first real run (U1). The 0.24.0 -> 0.25.0 hop (download, digest verify,
-   launch, SmartScreen) has no recorded result. Needs the maintainer.
-2. Review Dependabot PR 19 (System.Text.Json 10.0.8 -> 10.0.16).
+1. **SEC2** Move to .NET 10 LTS, clear open advisories, then release. .NET 8 left support on
+   2026-11-10. 0.25.0 ships runtime 8.0.30 and System.Text.Json 10.0.8 (two high Dependabot
+   alerts). Supersedes Dependabot PR 19. Blocker: the dev machine has only SDK 11.0.101, which
+   `global.json` rejects; it needs a .NET 10 SDK (10.0.405 or later).
+2. **H3** Windows App SDK 2.0.1 -> 2.7.x (support requires the latest patch), with
+   CommunityToolkit.WinUI 8.3 and Windows SDK BuildTools. 2.6.4 fixes the missing Insights
+   resource DLL, so the vendored copy should go, which may unblock S1. Needs a toast-click check.
+3. Record the updater's first real run (U1). The 0.24.0 -> 0.25.0 hop (download, digest verify,
+   launch, SmartScreen) has no recorded result. The SEC2 release is the next chance. Needs the
+   maintainer.
 
 ## Ahead
 
@@ -45,6 +52,8 @@ Latest release: **0.25.0** (`v0.25.0`, 2026-08-29). As of 2026-12-31, `main` has
 **Hygiene and release**
 
 - **H2:** decide which internal and agent docs to polish for public readers.
+- **H4:** upgrades with no known advisory, deferred: SocketIOClient 4.x (wire behavior), xunit v3
+  (2.x is deprecated), Inno Setup 6.7.4 (not yet in winget or Chocolatey) and 7.x.
 - **S1** (stretch) ARM64: re-vendor `Microsoft.WindowsAppRuntime.Insights.Resource.dll` per RID
   and validate the installed build on real ARM hardware. `publish.ps1` blocks ARM64 until then.
 

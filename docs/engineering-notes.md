@@ -95,3 +95,8 @@ live-server or installed-app behavior. Wire behavior is in [PROTOCOL.md](PROTOCO
   `docs/NOTES.md` there) was blocked: no reproducible Windows x64 input set.
 - **2026-12-31,** docs consolidated; `CLAUDE.md` replaced by `.github/copilot-instructions.md`;
   instruction files moved to `.github/instructions/` so Copilot loads them.
+- **2026-12-31,** toolchain audit. 0.25.0 ships .NET 8.0.30 (its `coreclr.dll` hash matches that
+  runtime pack) and SQLite 3.53.3 (no advisory found). A self-contained publish bundles the
+  runtime patch its SDK knows, so the SDK used in CI decides what users run; the runtime is not a
+  declared package, so do not rely on package alerts to catch a stale one. SEC2 targets .NET 10,
+  not 11: both end support on 2028-11-14, and 10 is LTS.
