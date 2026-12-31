@@ -14,6 +14,11 @@ public class BlueBubblesDbContext : DbContext
 
     public BlueBubblesDbContext(DbContextOptions<BlueBubblesDbContext> options) : base(options) { }
 
+    // EF Core 10 would send one SQLite parameter per element of a Contains list, which fails past
+    // 32,766. Keep the single JSON parameter that EF Core 8 used.
+    protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+        => optionsBuilder.UseSqlite(o => o.UseParameterizedCollectionMode(ParameterTranslationMode.Parameter));
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
