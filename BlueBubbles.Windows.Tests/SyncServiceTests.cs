@@ -797,6 +797,7 @@ internal class SyncMockApiService : IBlueBubblesApiService
 
     // Stubs — only sync-related methods are implemented
     public Task<ApiResponse<JsonElement>> PingAsync(CancellationToken ct = default) => throw new NotImplementedException();
+    public Task<ApiResponse<JsonElement>> PingAddressAsync(string origin, CancellationToken ct = default) => throw new NotImplementedException();
     public Task<ApiResponse<ServerInfo>> GetServerInfoAsync(CancellationToken ct = default) => throw new NotImplementedException();
     public Task<ApiResponse<JsonElement>> SoftRestartAsync(CancellationToken ct = default) => throw new NotImplementedException();
     public Task<ApiResponse<JsonElement>> HardRestartAsync(CancellationToken ct = default) => throw new NotImplementedException();

@@ -112,8 +112,8 @@ public partial class App : Application
         // Self-healing sync: recover the connection + run a catch-up delta whenever the machine wakes
         // from sleep or the network changes (Wi-Fi switch, VPN toggle). A socket can sit half-open
         // after sleep, so we can't rely on socket events alone.
-        mainWindow.SystemResumed += (_, _) => ScheduleConnectivityRecovery();
-        NetworkChange.NetworkAddressChanged += (_, _) => ScheduleConnectivityRecovery();
+        mainWindow.SystemResumed += (_, _) => OnNetworkMayHaveChanged();
+        NetworkChange.NetworkAddressChanged += (_, _) => OnNetworkMayHaveChanged();
 
         // Launch-time catch-up: kick a delta immediately (independent of the socket's OnConnected),
         // so a relaunch backfills anything missed even before the socket settles. After an upgrade
@@ -168,8 +168,16 @@ public partial class App : Application
         });
     }
 
+    /// <summary>A LAN address belongs to the network it was found on: drop it at once, before
+    /// anything else is sent to it. The recovery that follows probes again.</summary>
+    private void OnNetworkMayHaveChanged()
+    {
+        Services.GetRequiredService<ILocalhostDetectionService>().Deactivate();
+        ScheduleConnectivityRecovery();
+    }
+
     /// <summary>Coalesces resume/network-change signals and, after a short settle delay, verifies the
-    /// socket is healthy then runs a safety-net delta sync.</summary>
+    /// socket is healthy, probes for the LAN address again, then runs a safety-net delta sync.</summary>
     private void ScheduleConnectivityRecovery()
     {
         _recoverDebounce?.Dispose();
@@ -184,6 +192,12 @@ public partial class App : Application
 
         try { await Services.GetRequiredService<ISocketService>().EnsureHealthyAsync(); }
         catch (Exception ex) { AppLog.Warn(LogCategory.Socket, $"Connectivity recovery (socket) failed: {ex.Message}"); }
+
+        if (settings.UseLocalConnection)
+        {
+            try { await Services.GetRequiredService<ILocalhostDetectionService>().TryActivateAsync(); }
+            catch (Exception ex) { AppLog.Warn(LogCategory.Socket, $"Connectivity recovery (local connection) failed: {ex.Message}"); }
+        }
 
         try { await Services.GetRequiredService<ISyncService>().RunIncrementalSyncAsync(); }
         catch (Exception ex) { AppLog.Warn(LogCategory.Sync, $"Connectivity recovery (delta) failed: {ex.Message}"); }
