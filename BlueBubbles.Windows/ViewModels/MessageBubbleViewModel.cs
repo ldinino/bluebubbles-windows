@@ -325,7 +325,7 @@ public partial class MessageBubbleViewModel : ObservableObject
 
     /// <summary>Builds the preview card data from the message's payload, resolving the destination
     /// URL and the hero image (the iMessage <c>pluginPayloadAttachment</c>). Returns null when the
-    /// message isn't a link preview or no URL can be resolved.</summary>
+    /// message isn't a link preview or no web URL can be resolved.</summary>
     private static UrlPreviewViewModel? TryBuildUrlPreview(MessageEntity message,
         List<AttachmentViewModel>? attachments)
     {
@@ -335,8 +335,8 @@ public partial class MessageBubbleViewModel : ObservableObject
         var isSingleUrl = UrlDetector.IsSingleUrl(StripReplacementChars(message.Text));
         if (data is null && !isBalloon && !isSingleUrl) return null;
 
-        var target = ResolveUrl(data) ?? UrlDetector.FirstUrl(message.Text);
-        if (string.IsNullOrEmpty(target)) return null;
+        var target = UrlDetector.CardTarget(message.Text, PickUrl(data?.Url), PickUrl(data?.OriginalUrl));
+        if (target is null) return null;
 
         // The server preview image is delivered as the message's pluginPayloadAttachment; fall back to
         // any image attachment. (Apple's imageMetadata URLs are internal and not directly loadable.)
@@ -344,8 +344,7 @@ public partial class MessageBubbleViewModel : ObservableObject
                        a.TransferName?.Contains("pluginPayloadAttachment", StringComparison.OrdinalIgnoreCase) == true)
                    ?? attachments?.FirstOrDefault(a => a.Category == AttachmentCategory.Image);
 
-        var host = Uri.TryCreate(target, UriKind.Absolute, out var uri) ? uri.Host : null;
-        var site = !string.IsNullOrWhiteSpace(data?.SiteName) ? data!.SiteName : host;
+        var site = !string.IsNullOrWhiteSpace(data?.SiteName) ? data!.SiteName : UrlDetector.DisplayHost(target);
 
         // Rich when the server already gave us a title or image; otherwise show a "Show preview"
         // affordance the user can tap to fetch metadata on demand.
@@ -360,9 +359,6 @@ public partial class MessageBubbleViewModel : ObservableObject
         try { return JsonSerializer.Deserialize<PayloadData>(json, JsonDefaults.Options); }
         catch { return null; }
     }
-
-    private static string? ResolveUrl(UrlPreviewData? data)
-        => data is null ? null : PickUrl(data.Url) ?? PickUrl(data.OriginalUrl);
 
     // The payload stores URLs as { "NS.relative": "https://..." }.
     private static string? PickUrl(Dictionary<string, string?>? map)

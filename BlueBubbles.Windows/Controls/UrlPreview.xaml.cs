@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using BlueBubbles.Core.Utils;
 using BlueBubbles.Windows.ViewModels;
 using Microsoft.UI.Input;
 using Microsoft.UI.Xaml;
@@ -111,12 +112,10 @@ public sealed partial class UrlPreview : UserControl
         SummaryText.Text = summary ?? string.Empty;
         SummaryText.Visibility = string.IsNullOrWhiteSpace(summary) ? Visibility.Collapsed : Visibility.Visible;
 
-        var site = string.IsNullOrWhiteSpace(vm.SiteName) ? vm.Host : vm.SiteName!;
-        SiteText.Text = site;
-        SiteText.Visibility = (vm.State == UrlPreviewState.Rich
-                               && !string.IsNullOrWhiteSpace(site)
-                               && !string.Equals(site, vm.DisplayTitle, StringComparison.OrdinalIgnoreCase))
-            ? Visibility.Visible : Visibility.Collapsed;
+        // The last line always names the destination, in every state.
+        SiteText.Text = vm.Host;
+        SiteText.Visibility = string.Equals(vm.Host, vm.DisplayTitle, StringComparison.OrdinalIgnoreCase)
+            ? Visibility.Collapsed : Visibility.Visible;
 
         var loading = vm.State == UrlPreviewState.Loading;
         var needs = vm.State == UrlPreviewState.NeedsPreview;
@@ -202,9 +201,9 @@ public sealed partial class UrlPreview : UserControl
         if (e.OriginalSource is DependencyObject source && IsWithin(source, ShowPreviewButton))
             return;
 
-        if (Uri.TryCreate(_vm.Url, UriKind.Absolute, out var uri))
+        if (UrlDetector.IsWebUrl(_vm.Url))
         {
-            try { await global::Windows.System.Launcher.LaunchUriAsync(uri); }
+            try { await global::Windows.System.Launcher.LaunchUriAsync(new Uri(_vm.Url)); }
             catch { }
         }
     }

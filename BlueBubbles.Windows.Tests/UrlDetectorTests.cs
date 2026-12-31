@@ -69,6 +69,32 @@ public class UrlDetectorTests
     }
 
     [Theory]
+    [InlineData("https://example.com/a", true)]
+    [InlineData("HTTP://example.com", true)]
+    [InlineData("ftp://example.com/a", false)]
+    [InlineData("file:///C:/invented.txt", false)]
+    [InlineData("mailto:someone@example.com", false)]
+    [InlineData("example.com", false)]
+    [InlineData(null, false)]
+    public void IsWebUrl_AcceptsOnlyHttpAndHttps(string? url, bool expected)
+        => Assert.Equal(expected, UrlDetector.IsWebUrl(url));
+
+    [Theory]
+    [InlineData("see https://text.example", "https://payload.example/p", null, "https://payload.example/p")]
+    [InlineData("see https://text.example", "ftp://payload.example/p", "https://original.example", "https://original.example")]
+    [InlineData("see https://text.example", "file:///C:/invented.txt", null, "https://text.example")]
+    [InlineData("see www.text.example", "invented-scheme:thing", "file:///C:/invented.txt", "https://www.text.example")]
+    [InlineData("no link here", "file:///C:/invented.txt", "ftp://original.example", null)]
+    public void CardTarget_UsesOnlyWebUrls(string text, string? url, string? originalUrl, string? expected)
+        => Assert.Equal(expected, UrlDetector.CardTarget(text, url, originalUrl));
+
+    [Theory]
+    [InlineData("https://someone@real.example/path", "real.example")]
+    [InlineData("https://b\u00FCcher.example/", "xn--bcher-kva.example")]
+    public void DisplayHost_IsTheDestinationInAscii(string url, string expected)
+        => Assert.Equal(expected, UrlDetector.DisplayHost(url));
+
+    [Theory]
     [InlineData("https://example.com", true)]
     [InlineData("  https://example.com  ", true)]
     [InlineData("hey https://example.com", false)]

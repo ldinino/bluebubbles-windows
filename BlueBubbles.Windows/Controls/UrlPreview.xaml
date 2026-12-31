@@ -40,11 +40,11 @@
                            TextWrapping="Wrap"
                            TextTrimming="CharacterEllipsis"
                            Visibility="Collapsed" />
+                <!-- The destination host: wraps rather than trims, so its end is never cut off. -->
                 <TextBlock x:Name="SiteText"
                            FontSize="11"
                            Opacity="0.6"
-                           MaxLines="1"
-                           TextTrimming="CharacterEllipsis"
+                           TextWrapping="Wrap"
                            Visibility="Collapsed" />
 
                 <!-- Action row: "Show preview" affordance / loading indicator -->

@@ -41,6 +41,21 @@ public static partial class UrlDetector
 
     public static bool ContainsUrl(string? text) => Find(text).Count > 0;
 
+    /// <summary>True for an absolute http or https URL.</summary>
+    public static bool IsWebUrl(string? url)
+        => Uri.TryCreate(url, UriKind.Absolute, out var uri)
+           && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps);
+
+    /// <summary>A link card's destination: the first web URL among <paramref name="payloadUrls"/>,
+    /// else the first one in the message text, else null.</summary>
+    public static string? CardTarget(string? text, params string?[] payloadUrls)
+        => payloadUrls.FirstOrDefault(IsWebUrl)
+           ?? Find(text).Select(t => t.Url).FirstOrDefault(IsWebUrl);
+
+    /// <summary>The host a URL points to, in its ASCII (punycode) form.</summary>
+    public static string DisplayHost(string url)
+        => Uri.TryCreate(url, UriKind.Absolute, out var uri) ? uri.IdnHost : url;
+
     /// <summary>The first URL in the text (a click target / preview fallback), or null.</summary>
     public static string? FirstUrl(string? text)
         => Find(text) is [var first, ..] ? first.Url : null;
