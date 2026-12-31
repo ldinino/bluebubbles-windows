@@ -3,7 +3,7 @@
 This is an independent, non-commercial hobby project maintained by one person. It is **not**
 affiliated with Apple, Microsoft, or the BlueBubbles team. There is no security team and no
 guaranteed response window — but security reports are taken seriously and handled as a priority
-over everything else on the punchlist.
+over everything else on the roadmap.
 
 ## Supported versions
 

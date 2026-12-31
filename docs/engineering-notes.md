@@ -1,0 +1,97 @@
+# Engineering notes
+
+Dated findings, decisions and verified gotchas. Notes are not scope approval or proof of
+live-server or installed-app behavior. Wire behavior is in [PROTOCOL.md](PROTOCOL.md).
+
+## Testing and evidence
+
+- The test project references Core only. View-layer code is unreachable, not just untested;
+  move decisions into Core (`ToastActivationRouter` is the model).
+- `dotnet test` once ran a stale Core assembly after a mutation, so the mutant "survived"
+  (2026-08-23). Build the mutated project explicitly; filter to the test and read its duration.
+- In-memory SQLite awaits complete synchronously, so not awaiting a task does not reproduce a
+  race. Snapshot before the call and assert on the snapshot (B10).
+- Fixed `Task.Delay` waits sized just above a production delay are the main flake source. Await
+  `Task.WhenAny(tcs.Task, Task.Delay(5000))`; to prove a delay exists, assert nothing fired below
+  it. CI runs Release; a Debug-only pass can still fail there (first 0.24.0 release attempt).
+- A green test can be hollow through a too-kind fixture: a median test with 50 at both sorted and
+  unsorted index 2; dedupe fixtures where a pre-filter masked the wrong identity; group payloads
+  that always stated `hasUnreadMessage`.
+- Characterize refactors against the pre-refactor code first, then mutate.
+- Commit before mutating: `git checkout -- <file>` once destroyed an uncommitted refactor.
+- Check the branch is the deliverable: a green run once included an uncommitted deletion.
+- Never validate a pattern matcher with invented data (OTP: 9/10 invented strings, 4/6 real
+  clusters).
+- A throwaway xunit test with `Microsoft.Data.Sqlite` can read the real cache to settle data
+  questions. Delete it afterwards and never copy values out.
+- `PerfStats.Session` is process-wide: a test using the facade must `Session.Reset()` and restore
+  `AppLog.MinLevel` in a `finally`.
+
+## Build and tooling
+
+- Incremental XAML builds keep stale `.xbf`; only a full clean build is evidence for UI work.
+- Deleting only `BlueBubbles.Core/obj` breaks the next app build with CS1705 (EF Core asset
+  mismatch). Clean everything through `build-and-run.ps1`.
+- `build-and-run.ps1` ends in `dotnet run`: killing the app makes the script exit 1, and it can
+  exit 0 without the app staying up. Check for `Session start` with no `[ERROR]`, or `HasExited`.
+- Windows PowerShell 5.1 `Get-Content`/`Set-Content` round-trips and `Add-Content` corrupt UTF-8.
+- `[System.IO.File]` resolves relative paths against the process directory, not `Set-Location`.
+- The VS Code terminal tool can drop a leading `cd`/`Set-Location`; put a statement first and
+  print `$PWD.Path`.
+- C# Dev Kit can add scratch projects to `BlueBubbles.Windows.slnx`; check `git status`.
+- An edit to a file with unsaved editor changes can stay in the buffer; verify on disk.
+
+## Platform facts (measured)
+
+- Toasts allow 5 actions and 5 inputs independently; a reply box's Send button uses an action.
+- Windows 11's OTP "Copy code" pill is outside the action budget and needs a code noun; our own
+  button would appear twice (2026-08-11 sweeps).
+- `BadgeUpdateManager` needs package identity. The badge uses `ITaskbarList3.SetOverlayIcon` with
+  a GDI+ icon built via `CreateIconIndirect` (`Bitmap.GetHicon` drops alpha).
+- `DecodePixelType.Logical` yields `PixelWidth = N * scale`; constrain media containers or images
+  render too large.
+- `ListViewBase` applies click selection after `ItemClick`; defer a deselect.
+- `Window.Activated` is unreliable for focus here: missed at launch and bypassed by Win32 tray
+  show.
+- The WinRT clipboard works unpackaged (UI thread only).
+- Server-scheduled sends are a server queue, not Apple's "Send Later"; the client is CRUD only.
+- For unpackaged apps the single-instance key is hashed per exe path (WindowsAppSDK
+  `ComputeAppId`), so a dev build runs beside the installed app and shares its data (source read,
+  2026-12-31).
+- A toast action on a closed app still shows the window: inherent to unpackaged
+  single-instancing. Mark as read is local-only when the Private API is unavailable.
+
+## Data facts (measured on a real cache, 2026-08-29)
+
+- `MessageEntity.HasAttachments` is false even when attachment rows exist; use the navigation.
+- `OldestSyncedMessageDate`: `0` reached the beginning, `>0` partial, `null` never paged (most
+  chats). `FetchOlderMessagesFromServerAsync` treats `null` like `0`, so never read either as
+  "complete".
+- `LoadMessagesAsync` excludes associated messages; reactions need their own query.
+- System events have `itemType != 0` and no text; type 2 carries `GroupTitle`.
+- For human-readable JSON use `UnsafeRelaxedJsonEscaping`; the default escapes `+` and quotes.
+
+## Decisions and history
+
+- **2026-06-08, MSIX removed.** MSIX signing had broken toast activation. Removing
+  `EnableMsixTooling` along with it made the installed app crash on launch (`0xc000027b`). It was
+  restored, and `release.yml` now fails if `BlueBubbles.Windows.pri` is missing. The original
+  verification built and published but never launched. The vendored Insights DLL is explained in
+  [Runtime/README.md](../BlueBubbles.Windows/Runtime/README.md).
+- **2026-08-11, no app-side OTP button** (maintainer). The objection is permanent ownership, not
+  detector quality.
+- **2026-08-23, no rewrite.** An architecture audit (at `34f439f`) found specific, measurable
+  fragility (many writers per entity) and small portability debt (about 10 files). The fix was one
+  writer per entity (W1). Do not reopen without new measurements, and do not quote audit counts as
+  settled: its enumerations were repeatedly wrong.
+- **2026-08-23,** a B7 cache repair ran against the maintainer's live cache during an agent's
+  build-and-run. Never run data repairs or migrations on live data before review.
+- **2026-08-29,** B8 deliberately over-signals: any pruned row reloads the list. Comparing the
+  newest message before and after would cost two extra queries on every reconcile, so do not
+  "optimize" it without new measurements.
+- **2026-08-29,** FaceTime and Find My scaffolding deleted (W3), including the unused
+  `imessage-aliases-removed` chain (a small revert if wanted).
+- **2026-10-23,** a Windows rustpush feasibility audit (PR 18, branch `imessage-win`,
+  `docs/NOTES.md` there) was blocked: no reproducible Windows x64 input set.
+- **2026-12-31,** docs consolidated; `CLAUDE.md` replaced by `.github/copilot-instructions.md`;
+  instruction files moved to `.github/instructions/` so Copilot loads them.

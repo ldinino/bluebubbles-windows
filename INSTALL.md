@@ -17,7 +17,8 @@ on a clean machine with nothing pre-installed.
    `%LocalAppData%\Programs\BlueBubbles`, and adds a Start-menu shortcut (and a desktop shortcut if
    you tick the box). It then offers to launch the app.
 
-**Updating:** run a newer `Setup.exe` — it upgrades in place (closing the running app first).
+**Updating:** run a newer `Setup.exe` — it upgrades in place (closing the running app first). You
+can also check from inside the app under **Settings → About**.
 
 **Uninstalling:** Settings → Apps → *BlueBubbles* → Uninstall, or Start-menu right-click → Uninstall.
 
@@ -31,7 +32,8 @@ on a clean machine with nothing pre-installed.
 ```
 
 > arm64 publishing is intentionally blocked: the vendored `Insights.Resource.dll` is x64-only,
-> so an arm64 build would ship with silently broken toast activation (see PUNCHLIST item S1).
+> so an arm64 build would ship with silently broken toast activation (see
+> [roadmap item S1](docs/roadmap.md)).
 
 This publishes the app unpackaged + self-contained and wraps it with **Inno Setup** into
 `dist\BlueBubbles-Setup-<version>-<arch>.exe`. Inno Setup is required:

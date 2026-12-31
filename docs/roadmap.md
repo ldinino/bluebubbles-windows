@@ -1,0 +1,58 @@
+# Roadmap
+
+Item IDs are stable; code comments cite them. Defect records are in [bugs.md](bugs.md).
+
+## Release state
+
+Latest release: **0.25.0** (`v0.25.0`, 2026-08-29). As of 2026-12-31, `main` has nothing newer.
+
+## Next
+
+1. Record the updater's first real run (U1). The 0.24.0 -> 0.25.0 hop (download, digest verify,
+   launch, SmartScreen) has no recorded result. Needs the maintainer.
+2. Review Dependabot PR 19 (System.Text.Json 10.0.8 -> 10.0.16).
+
+## Ahead
+
+**Features**
+
+- **F2** Audio messages: record and send voice memos. Inbound audio already plays.
+- **F4** Scheduled send: recurring schedules (wire format already supports
+  `{ type: "recurring", interval, intervalType }`) and scheduling a reply (plumbed, no UI).
+
+**Structure**
+
+- **W2 (deferred):** wire DTOs double as the domain model (the real portability debt);
+  `BackupSettingsPage` and `AboutSettingsPage` resolve services in constructors; `NewChatViewModel`
+  and `SetupViewModel` hold `ISocketService` directly.
+- **W1 (watch):** measure whether unlocked `SaveChangesAsync` calls actually collide before
+  touching locking.
+- **T1** Test gaps: some network and UI-thread services (for example `SocketService`,
+  `FirebaseService`, `LinkPreviewService`) have no dedicated tests. Add seams when one regresses.
+
+**Small follow-ups**
+
+- **B10:** local add/remove participant refreshes from cache with no payload; check the details
+  pane.
+- **B12:** `OnNewMessageReceived` de-duplicates bubbles only, so a double-delivered group event
+  could render twice; the tile preview may look odd when the newest row is a system event.
+- **F6:** the export attachment-copy path is unverified against real cached photos.
+- **B2g:** watch fast scrolling now that downloads follow the viewport.
+
+**Hygiene and release**
+
+- **H2:** decide which internal and agent docs to polish for public readers.
+- **S1** (stretch) ARM64: re-vendor `Microsoft.WindowsAppRuntime.Insights.Resource.dll` per RID
+  and validate the installed build on real ARM hardware. `publish.ps1` blocks ARM64 until then.
+
+## Done
+
+| Release | Date | Contents |
+|---|---|---|
+| 0.25.0 | 2026-08-29 | W1b, W1c, W1a-2, W2, W3 (one writer per entity, transport cleanup, dead scaffolding, single announcer); B2b draw timing; B2c, B2n, B8, B10, B11, B12; F6 export; B2d, B9 closed by investigation |
+| 0.24.0 | 2026-08-23 | B7 duplicate attachments; F5 toast actions; U1 in-app updater |
+| 0.23.0 | 2026-08-13 | B1, B2 family, B4-B6; A1-A3 removed unused settings; W1a message writer; B3 won't fix |
+| 0.22.5 | 2026-07-28 | SEC1 server password no longer written to `settings.json` |
+| 0.21.0-0.21.2 | 2026-06 | B11-B19; F1 scheduled send; F3 taskbar badge; server-authoritative sync |
+| 0.20.2-0.20.4 | 2026-06 | B1-B10 and DP1-DP5 |
+| up to 0.20.1 | 2026-06 | original phased build (foundation through settings and polish), notifications, sync, avatars, in-app video, release workflow |

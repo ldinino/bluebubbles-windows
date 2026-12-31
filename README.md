@@ -23,6 +23,9 @@ native Windows messaging experience that works with your existing server setup. 
 - **Conversation list** — pinned chats, search, archive, and unread badges.
 - **Group chats** — participants, group photo, rename, add / remove people, leave.
 - **Rich content** — inline image / video / file attachments and link previews.
+- **Scheduled send** — queue a message on your server to go out later.
+- **Export** — archive conversations as JSONL with optional readable transcripts.
+- **In-app updates** — checks GitHub Releases and verifies the download before installing.
 - **Local contacts** — import a vCard (`.vcf`) to resolve phone numbers and emails to names and
   photos, entirely on your PC (nothing is uploaded).
 - **Native Windows touches** — custom title bar, light / dark / system theme, system-tray icon,
@@ -34,9 +37,8 @@ native Windows messaging experience that works with your existing server setup. 
 
 ### Not yet implemented
 
-Planned but not in the app yet (the data/service layer exists; the UI doesn't): FindMy map,
-FaceTime answering, scheduled-message UI, audio-message recording, message / screen effects, and
-stickers / Digital Touch.
+Audio-message recording, message / screen effects, and stickers / Digital Touch are not in the app
+yet. FaceTime and FindMy are not planned (see [docs/scope.md](docs/scope.md)).
 
 ## Requirements
 
@@ -76,10 +78,9 @@ See [SECURITY.md](SECURITY.md).
 
 ## Build from source
 
-## Build from source
-
-Requires the **.NET 8 SDK** and the **Windows App SDK** components (Visual Studio 2022 with the
-WinUI / Windows App SDK workload, or the matching `dotnet` workloads).
+Requires the **.NET SDK version pinned in [`global.json`](global.json)** (the app targets .NET 8)
+and the **Windows App SDK** components (Visual Studio with the WinUI / Windows App SDK workload,
+or the matching `dotnet` workloads).
 
 ```powershell
 # from the repo root
@@ -95,8 +96,7 @@ dotnet build BlueBubbles.Windows.slnx
 dotnet test  BlueBubbles.Windows.Tests/BlueBubbles.Windows.Tests.csproj
 
 # build the installer (needs Inno Setup: winget install JRSoftware.InnoSetup)
-./publish.ps1                  # x64
-./publish.ps1 -Platform arm64  # ARM
+./publish.ps1                  # x64 (ARM64 is blocked for now)
 ```
 
 `build-and-run.ps1` and `publish.ps1` share their clean/build logic via `build-common.ps1`,
@@ -117,7 +117,7 @@ A two-project split keeps the protocol and logic independent of the UI:
 - **`BlueBubbles.Windows.Tests`** — xUnit test suite.
 
 Dependency flow is one-directional: **Views → ViewModels → Services → Models**, and real-time socket
-events are marshaled onto the UI thread.
+events are marshaled onto the UI thread. See [docs/DESIGN.md](docs/DESIGN.md) for the details.
 
 ## How it connects
 

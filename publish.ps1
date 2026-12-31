@@ -29,7 +29,7 @@
     Required to publish arm64. The vendored Runtime\Microsoft.WindowsAppRuntime.Insights.Resource.dll
     is an x64 binary copied next to the exe unconditionally, so an arm64 build ships with broken
     toast activation (the failure ca6d3e6 fixed) and there is no ARM hardware here to catch it.
-    See PUNCHLIST item S1 for what re-enabling arm64 actually requires.
+    See docs/roadmap.md item S1 for what re-enabling arm64 actually requires.
 #>
 [CmdletBinding()]
 param(
@@ -68,7 +68,7 @@ $version = (Select-Xml -Path $proj -XPath '/Project/PropertyGroup/Version' |
 if (-not $version) { Write-Fail 'Could not read <Version> from the csproj.'; exit 1 }
 Write-Ok "Version: $version  Platform: $Platform"
 
-# --- arm64 guard (PUNCHLIST S1) ---
+# --- arm64 guard (roadmap S1) ---
 # The vendored Runtime\Microsoft.WindowsAppRuntime.Insights.Resource.dll is x64-only and is
 # copied next to the exe unconditionally, so an arm64 publish LOOKS fine but ships with broken
 # toast activation (the silent failure ca6d3e6 fixed) - uncatchable without ARM hardware.
@@ -76,7 +76,7 @@ Write-Ok "Version: $version  Platform: $Platform"
 # copy of that DLL per-RID and validating on an actual ARM machine.
 if ($Platform -eq 'arm64' -and -not $AcknowledgeBroken) {
     Write-Fail 'arm64 publishing is blocked: it would ship the vendored x64 Insights DLL,'
-    Write-Fail 'silently breaking toast activation on ARM devices (see PUNCHLIST item S1).'
+    Write-Fail 'silently breaking toast activation on ARM devices (see docs/roadmap.md item S1).'
     Write-Fail 'If you are experimenting anyway, re-run with -AcknowledgeBroken.'
     exit 1
 }

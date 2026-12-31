@@ -10,7 +10,7 @@ name: Release (x64 installer)
 #
 # ARM64 is intentionally NOT built here: the vendored x64
 # Microsoft.WindowsAppRuntime.Insights.Resource.dll would ship next to an arm64 exe and
-# break toast activation, with no arm64 hardware to catch it. See PUNCHLIST item 34.
+# break toast activation, with no arm64 hardware to catch it. See docs/roadmap.md item S1.
 
 on:
   workflow_dispatch:
