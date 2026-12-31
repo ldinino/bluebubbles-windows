@@ -9,6 +9,20 @@ TEST-1, `UX1` UX-1, `S1` STRETCH-1, `SEC2` SEC-2, and `U1` is the in-app updater
 
 **Every change** keeps the docs and [`.github/`](../.github) current.
 
+## Pick up here
+
+As of 2026-12-31. In a new Head Engineer chat, say "pick up from the roadmap".
+
+1. SEC-3: if no `fix/sec-3-hardening` PR exists, send the brief to Staff Engineer; once the PR is
+   up, audit it. Brief and findings are on the maintainer's machine, not in the repo:
+   `%USERPROFILE%\.copilot\session-state\d32ac4bc-955a-472f-bdd2-547acbcdb426\files\`
+   (`sec-3-brief.md`, `security-review-0.25.1.md`).
+2. Brief CHORE-3, then release 0.25.1 (SEC-2).
+3. Work down phase 1.
+
+Waiting on the maintainer: [SECURITY.md](../SECURITY.md) sends reporters to GitHub private
+reporting, which stays off. It needs a different instruction.
+
 ## Release state
 
 Latest release: **0.25.0** (`v0.25.0`, 2026-08-29). `main` is at 0.25.1, unreleased.
@@ -16,21 +30,20 @@ Latest release: **0.25.0** (`v0.25.0`, 2026-08-29). `main` is at 0.25.1, unrelea
 | Next releases | Contents |
 |---|---|
 | 0.25.1 | Phase 1 security update: .NET 10 (merged), security fixes, toolchain update |
-| 0.30.0 | Phases 2 and 3. Requested as "0.3"; 0.3.0 would sort below 0.25.1, so the updater would never offer it |
+| 0.30.0 | Phases 2 and 3 (requested as "0.3"; 0.3.0 would sort below 0.25.1, so agreed as 0.30.0) |
 
 ## Phase 0: branch pruning
 
-- **CHORE-5** Prune branches. Local is clean: only `main`, one worktree, no stashes (2026-12-31).
-  Remote, waiting on the maintainer: `imessage-win` (unmerged research workspace) and Dependabot
-  PRs 19 (obsolete: bumps a package the .NET 10 move removed) and 21 (superseded by CHORE-3; do
-  not merge).
+- **CHORE-5** Done 2026-12-31. Local has only `main`, one worktree, no stashes. Deleted
+  `imessage-win` and closed Dependabot PR 19 (obsolete). The one other remote branch is Dependabot
+  PR 21's: superseded by CHORE-3, do not merge.
 
 ## Phase 1: security update (0.25.1) and project hygiene
 
 In working order. Only SEC-3, CHORE-3 and SEC-2 gate 0.25.1.
 
-1. **SEC-3** Security review fixes. Review done 2026-12-31 at `708790d`; findings are held
-   privately until 0.25.1 ships. Next: Staff Engineer slice.
+1. **SEC-3** Security review fixes. Review done 2026-12-31 at `708790d`. Routine patching: public
+   text stays brief and findings stay out of the repo.
 2. **CHORE-3** Toolchain update: Windows App SDK 2.0.1 -> 2.7.x (support requires the latest
    patch), CommunityToolkit.WinUI 8.3, Windows SDK BuildTools and release pipeline hardening.
    2.6.4 fixes the missing Insights resource DLL, so the vendored copy should go, which may
@@ -47,9 +60,9 @@ In working order. Only SEC-3, CHORE-3 and SEC-2 gate 0.25.1.
 7. **CHORE-8** Clone and build on any machine: drop unneeded local files (`.TRASH/`), commit what
    is needed, document the dependency shortlist.
 8. **CHORE-9** Review the build, build-and-run and publish scripts with the updated toolchain:
-   portable, consistent, secure, one-click, and documented where not one-click.
-9. **REFACTOR-4** Organize folders (source, tests, debug builds) and update scripts, dependencies
-   and docs. Move short IDs in code, script and workflow comments to the new form.
+   clear, portable, consistent, secure, one-click, and documented where not one-click.
+9. **REFACTOR-4** Organize folders (source, tests, core, debug builds) and update scripts,
+   dependencies and docs. Move short IDs in code, script and workflow comments to the new form.
 10. **DOC-1** One build and install document, replacing INSTALL.md.
 11. **DOC-2** Merge WRITING-GUIDE.md and release-notes.md.
 12. **DOC-3** Merge scope.md, DESIGN.md and PROTOCOL.md.
@@ -59,7 +72,8 @@ In working order. Only SEC-3, CHORE-3 and SEC-2 gate 0.25.1.
 
 - **FEAT-7** Reusable fixture mode with invented data, for debugging and hero shots. It needs its
   own data folder: dev builds share `%LOCALAPPDATA%\BlueBubbles` with the installed app.
-- **DOC-5** Rewrite the README for users, with hero shots, following the writing guide.
+- **DOC-5** Rewrite the README for users, with hero shots, following the writing guide. Today it
+  is far too dense and developer-minded.
 - **FEAT-8** Better, opt-in logging; better server log retrieval (find out whether debug logs can
   be enabled or parsed remotely).
 - **CLEANUP-4** Clean up settings and remove the archive feature (archived chats must reappear in
@@ -73,7 +87,7 @@ In working order. Only SEC-3, CHORE-3 and SEC-2 gate 0.25.1.
 - **FEAT-9** Attachment UX: copy and paste, drag and drop, videos, preview labels, thread grid
   history.
 - **UX-2** Chrome, responsiveness, frame rate, resource use and bubble appearance (color, shape,
-  texture, spacing).
+  texture and finish, spacing).
 - **BUG-24** LAN detection fails in setup and when switching connection method in Settings.
 - **UX-3** Whole-project UX pass, including the UX-1 copy pass.
 - **BUG-25** Avatars look crunchy when scaled down and flicker on first render.

@@ -96,8 +96,9 @@ live-server or installed-app behavior. Wire behavior is in [PROTOCOL.md](PROTOCO
   "optimize" it without new measurements.
 - **2026-08-29,** FaceTime and Find My scaffolding deleted (REFACTOR-3), including the unused
   `imessage-aliases-removed` chain (a small revert if wanted).
-- **2026-10-23,** a Windows rustpush feasibility audit (PR 18, branch `imessage-win`,
-  `docs/NOTES.md` there) was blocked: no reproducible Windows x64 input set.
+- **2026-10-23,** a Windows rustpush feasibility audit (PR 18) was blocked: no reproducible
+  Windows x64 input set. Its `imessage-win` branch was deleted 2026-12-31; the same files,
+  `docs/NOTES.md` included, remain at `refs/pull/18/head`.
 - **2026-12-31,** docs consolidated; `CLAUDE.md` replaced by `.github/copilot-instructions.md`;
   instruction files moved to `.github/instructions/` so Copilot loads them.
 - **2026-12-31,** toolchain audit. 0.25.0 ships .NET 8.0.30 (its `coreclr.dll` hash matches that
@@ -118,3 +119,7 @@ live-server or installed-app behavior. Wire behavior is in [PROTOCOL.md](PROTOCO
   checks, bundled SQLite 3.54.0, vendored DLL signature.
 - **2026-12-31,** the maintainer set a phased plan ([roadmap.md](roadmap.md)) with readable IDs and
   decided to remove archiving (CLEANUP-4).
+- **2026-12-31,** maintainer: 0.25.1 is routine security patching, without detailed public
+  disclosure; GitHub private vulnerability reporting stays off; phases 2 and 3 ship as 0.30.0.
+- **2026-12-31,** the server (source on `master`) answers 401 to a request with no password and
+  does not count it as a failed login; a wrong password is counted and can get the client a 429.
