@@ -39,7 +39,8 @@ public sealed class LinkPreviewService : ILinkPreviewService
                 return null;
 
             var html = await ReadCappedAsync(response, ct);
-            return LinkMetadataParser.Parse(html, uri);
+            // The caller is usually the UI thread, and a large page takes a while to scan.
+            return await Task.Run(() => LinkMetadataParser.Parse(html, uri), ct);
         }
         catch
         {
