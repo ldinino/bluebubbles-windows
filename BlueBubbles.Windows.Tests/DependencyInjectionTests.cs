@@ -171,7 +171,7 @@ public class DependencyInjectionTests
     }
     private class StubServerDiscovery : IServerDiscoveryService
     {
-        public string BuildGoogleOAuthUrl() => "https://example.com";
+        public string BuildGoogleOAuthUrl(string state) => "https://example.com";
         public Task<List<BlueBubbles.Core.Models.DiscoveredServer>> DiscoverServersAsync(
             string accessToken, CancellationToken ct = default)
             => Task.FromResult(new List<BlueBubbles.Core.Models.DiscoveredServer>());

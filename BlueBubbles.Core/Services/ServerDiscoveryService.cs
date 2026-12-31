@@ -28,14 +28,15 @@ public class ServerDiscoveryService : IServerDiscoveryService
         _httpClient = httpClient;
     }
 
-    public string BuildGoogleOAuthUrl()
+    public string BuildGoogleOAuthUrl(string state)
     {
         var scope = Uri.EscapeDataString(string.Join(" ", Scopes));
         return "https://accounts.google.com/o/oauth2/v2/auth" +
                $"?client_id={DesktopClientId}" +
                $"&redirect_uri={Uri.EscapeDataString(RedirectUri)}" +
                "&response_type=token" +
-               $"&scope={scope}";
+               $"&scope={scope}" +
+               $"&state={Uri.EscapeDataString(state)}";
     }
 
     public async Task<List<DiscoveredServer>> DiscoverServersAsync(

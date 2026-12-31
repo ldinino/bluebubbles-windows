@@ -7,7 +7,7 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace BlueBubbles.Windows.ViewModels;
 
-public enum SetupStep { Welcome, ServerConnect, GoogleSignIn, Syncing, Complete }
+public enum SetupStep { Welcome, ServerConnect, Syncing, Complete }
 
 public partial class SetupViewModel : ObservableObject
 {
@@ -32,8 +32,6 @@ public partial class SetupViewModel : ObservableObject
     [ObservableProperty] public partial bool IsDiscovering { get; set; }
     [ObservableProperty] public partial bool IsBrowserAuthInProgress { get; set; }
     [ObservableProperty] public partial string? GoogleAccessToken { get; set; }
-
-    public string GoogleOAuthUrl => _discovery.BuildGoogleOAuthUrl();
 
     public SetupViewModel(
         AppSettings appSettings,
@@ -63,9 +61,6 @@ public partial class SetupViewModel : ObservableObject
     [RelayCommand]
     private void GetStarted() => CurrentStep = SetupStep.ServerConnect;
 
-    [RelayCommand]
-    private void GoToGoogleSignIn() => CurrentStep = SetupStep.GoogleSignIn;
-
     private CancellationTokenSource? _browserAuthCts;
 
     [RelayCommand]
@@ -84,7 +79,7 @@ public partial class SetupViewModel : ObservableObject
         try
         {
             var token = await OAuthLoopbackListener.ListenForTokenAsync(
-                GoogleOAuthUrl, _browserAuthCts.Token);
+                _discovery.BuildGoogleOAuthUrl, _browserAuthCts.Token);
 
             if (token is not null)
             {
@@ -175,10 +170,9 @@ public partial class SetupViewModel : ObservableObject
         }
     }
 
-    public void OnGoogleTokenReceived(string accessToken)
+    private void OnGoogleTokenReceived(string accessToken)
     {
         GoogleAccessToken = accessToken;
-        CurrentStep = SetupStep.ServerConnect;
         _ = DiscoverServersInternalAsync();
     }
 

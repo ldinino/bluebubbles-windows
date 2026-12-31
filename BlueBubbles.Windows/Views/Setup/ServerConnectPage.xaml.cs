@@ -76,7 +76,7 @@ public sealed partial class ServerConnectPage : Page
             }
         };
 
-        // Restore state if returning from Google sign-in
+        // Restore discovered servers if the page is rebuilt.
         if (_vm.DiscoveredServers.Count > 0)
         {
             ServerListView.ItemsSource = _vm.DiscoveredServers;
@@ -108,10 +108,7 @@ public sealed partial class ServerConnectPage : Page
     private async void OnConnectClick(object sender, RoutedEventArgs e)
         => await _vm.ConnectManualCommand.ExecuteAsync(null);
 
-    private void OnGoogleSignInClick(object sender, RoutedEventArgs e)
-        => _vm.GoToGoogleSignInCommand.Execute(null);
-
-    private async void OnBrowserSignInClick(object sender, RoutedEventArgs e)
+    private async void OnGoogleSignInClick(object sender, RoutedEventArgs e)
         => await _vm.SignInViaBrowserCommand.ExecuteAsync(null);
 
     private void OnCancelBrowserAuthClick(object sender, RoutedEventArgs e)
