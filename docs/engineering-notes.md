@@ -72,8 +72,9 @@ live-server or installed-app behavior. Wire behavior is in [PROTOCOL.md](PROTOCO
 - The WinRT clipboard works unpackaged (UI thread only).
 - A self-contained publish on Windows App SDK 2.7.2 includes no
   `Microsoft.WindowsAppRuntime.Insights.Resource.dll`, and toast registration succeeds without it
-  (microsoft/WindowsAppSDK#6725); on 2.0.1, removing it made registration fail. Toast activation
-  on an installed build is not yet checked (2027-01-01).
+  (microsoft/WindowsAppSDK#6725); on 2.0.1, removing it made registration fail. Toasts on the
+  installed 0.25.1 build passed the maintainer's check (2027-01-01).
+- Setting `ToggleSwitch.IsOn` in code raises `Toggled`, even in a page constructor (BUG-24).
 - `Windows.Foundation.Uri` refuses some values `System.Uri` accepts (the property set or call
   throws `COMException`) and truncates at NUL (probed 2026-12-31).
 - Server-scheduled sends are a server queue, not Apple's "Send Later"; the client is CRUD only.

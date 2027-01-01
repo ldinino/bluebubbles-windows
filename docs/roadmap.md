@@ -13,8 +13,8 @@ TEST-1, `UX1` UX-1, `S1` STRETCH-1, `SEC2` SEC-2, and `U1` is the in-app updater
 
 As of 2027-01-01. In a new Head Engineer chat, say "pick up from the roadmap".
 
-1. SEC-2: SEC-3 and CHORE-3 are merged (`a1c7596`). The maintainer tests the installer from dry
-   run 53155241369 (same code as `main`; expires 2027-01-08). If it passes, release 0.25.1.
+1. SEC-2: the maintainer's checks of the 0.25.1 dry-run installer passed on 2027-01-01, with
+   BUG-24 deferred. Release 0.25.1 when the maintainer says so.
 2. Work down phase 1.
 
 Private SEC-3 notes are on the maintainer's machine, not in the repo, under
@@ -52,16 +52,11 @@ In working order. Only SEC-2 is left before 0.25.1.
    run.
 3. **SEC-2** Release 0.25.1 (maintainer, 2026-12-31: the hardening and the toolchain update ship
    together). Until then 0.25.0 installs stay on unsupported .NET 8 and System.Text.Json 10.0.8
-   (two high advisories). Before releasing, install the dry-run Setup.exe over 0.25.0 and check:
-   - upgrade: settings, pins and mutes survive, and
-     `Microsoft.WindowsAppRuntime.Insights.Resource.dll` and `mscordaccore_amd64_amd64_8.0.*.dll`
-     are gone from the install folder;
-   - toasts: click with the app running and closed, reply and react;
-   - tray, taskbar badge, and light, dark and high contrast;
-   - Google sign-in with a real account, a link card and a text link, opening a video, audio
-     file, PDF and an image from a thread, completing a save, and the local connection at home.
-
-   Record the updater's first real run (the 0.24.0 -> 0.25.0 hop has no recorded result).
+   (two high advisories). The maintainer's checks of the dry-run installer passed 2027-01-01
+   (upgrade, toasts, shell, appearance, links, files, Google sign-in); the local connection
+   works, but its Settings page does not (BUG-24, deferred). Left: release, then record the
+   updater's first real run from a 0.25.0 install (the 0.24.0 -> 0.25.0 hop has no recorded
+   result).
 4. **TEST-2** Evaluate the tests and condense what we don't need.
 5. **CHORE-6** Remove Claude Code remnants.
 6. **CHORE-7** Check the dev machine's installed dependencies; uninstall what the project doesn't

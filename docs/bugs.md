@@ -16,7 +16,15 @@ deleted. Reported by the maintainer, 2026-12-31; not yet reproduced or traced.
 
 ### BUG-24: LAN detection fails in setup and when switching method
 It does not work in first-run setup, or in Settings when changing connection method. Reported by
-the maintainer, 2026-12-31; not yet reproduced or traced.
+the maintainer, 2026-12-31. Deferred to a later release (maintainer, 2027-01-01).
+
+**Settings, reproduced 2027-01-01** (0.25.1 Debug build, throwaway profile): with "Use Local
+Connection" on, opening Settings saves an empty port and stays on "Probing local network..." with
+a disabled "Testing..." button. `ConnectionSettingsPage` sets the toggle before it fills the port
+box, so `Toggled` copies the empty box into the settings and runs a test before the page listens
+for the result. From source: that test also drops the local connection, and the next launch falls
+back to port 1234, losing a custom one. The page code is unchanged since 0.25.0. The setup half is
+not yet traced.
 
 ### BUG-25: avatars look crunchy and flicker
 Scaled-down avatars look jagged, and they flicker on first render. Reported by the maintainer,
