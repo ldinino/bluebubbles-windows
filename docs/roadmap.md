@@ -11,10 +11,11 @@ TEST-1, `UX1` UX-1, `S1` STRETCH-1, `SEC2` SEC-2, and `U1` is the in-app updater
 
 ## Pick up here
 
-As of 2026-12-31. In a new Head Engineer chat, say "pick up from the roadmap".
+As of 2027-01-01. In a new Head Engineer chat, say "pick up from the roadmap".
 
-1. SEC-3 is merged. Brief CHORE-3 (with the release workflow item from the SEC-3 review), then
-   release 0.25.1 (SEC-2).
+1. CHORE-3: brief written 2027-01-01. Audit the `chore/chore-3-toolchain` PR when it is up; it is
+   release-affecting, so it needs the maintainer's OK to merge. Then one dry run and one test
+   pass (maintainer: test once, after CHORE-3), and release 0.25.1 (SEC-2).
 2. Work down phase 1.
 
 Private SEC-3 notes are on the maintainer's machine, not in the repo, under
