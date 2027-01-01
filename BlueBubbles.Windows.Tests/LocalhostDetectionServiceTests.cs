@@ -306,6 +306,7 @@ public class LocalhostDetectionServiceTests
     [InlineData("fe80::10", 64, "fe80::1", false)]
     [InlineData("192.168.1.10", 0, "203.0.113.9", false)]
     [InlineData("192.168.1.10", 24, "host.example", false)]
+    [InlineData("169.254.10.10", 16, "169.254.20.20", false)]
     public async Task TryActivateAsync_ProbesOnlyAddressesOnALocalSubnet(
         string local, int prefixLength, string reported, bool probed)
     {

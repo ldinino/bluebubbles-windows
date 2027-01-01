@@ -116,7 +116,7 @@ public class LocalhostDetectionService : ILocalhostDetectionService
             // Only addresses on a network this PC is on are probed; otherwise the server URL is used.
             // Link-local prefixes are the same on every network, so a match there proves nothing.
             if (!IPAddress.TryParse(ip, out var address)
-                || address.IsIPv6LinkLocal
+                || IsLinkLocal(address)
                 || !local.Any(l => SameSubnet(address, l.Address, l.PrefixLength)))
                 continue;
 
@@ -168,6 +168,10 @@ public class LocalhostDetectionService : ILocalhostDetectionService
                         && n.NetworkInterfaceType != NetworkInterfaceType.Loopback)
             .SelectMany(n => n.GetIPProperties().UnicastAddresses)
             .Select(a => (a.Address, a.PrefixLength));
+
+    // 169.254.0.0/16 and fe80::/10.
+    private static bool IsLinkLocal(IPAddress address)
+        => address.IsIPv6LinkLocal || address.GetAddressBytes() is [169, 254, _, _];
 
     private static bool SameSubnet(IPAddress candidate, IPAddress local, int prefixLength)
     {
