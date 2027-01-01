@@ -343,11 +343,11 @@ internal class MockApiService : IBlueBubblesApiService
     public Task<byte[]> DownloadLivePhotoAsync(string guid, IProgress<double>? progress = null, CancellationToken ct = default) => throw new NotImplementedException();
     public Task<byte[]> GetAttachmentBlurhashAsync(string guid, CancellationToken ct = default) => throw new NotImplementedException();
     public Task<ApiResponse<JsonElement>> GetAttachmentCountAsync(CancellationToken ct = default) => throw new NotImplementedException();
-    public Task<ApiResponse<List<Chat>>> QueryChatsAsync(List<string>? withQuery = null, int offset = 0, int limit = 100, string? sort = null, CancellationToken ct = default) => throw new NotImplementedException();
+    public virtual Task<ApiResponse<List<Chat>>> QueryChatsAsync(List<string>? withQuery = null, int offset = 0, int limit = 100, string? sort = null, CancellationToken ct = default) => throw new NotImplementedException();
     public Task<ApiResponse<Chat>> GetChatAsync(string guid, string? withQuery = null, CancellationToken ct = default) =>
         GetChatFunc is not null ? GetChatFunc(guid) : throw new NotImplementedException();
-    public Task<ApiResponse<List<Message>>> GetChatMessagesAsync(string guid, string? withQuery = null, string sort = "DESC", long? before = null, long? after = null, int offset = 0, int limit = 100, CancellationToken ct = default) => throw new NotImplementedException();
-    public Task<ApiResponse<JsonElement>> GetChatCountAsync(CancellationToken ct = default) => throw new NotImplementedException();
+    public virtual Task<ApiResponse<List<Message>>> GetChatMessagesAsync(string guid, string? withQuery = null, string sort = "DESC", long? before = null, long? after = null, int offset = 0, int limit = 100, CancellationToken ct = default) => throw new NotImplementedException();
+    public virtual Task<ApiResponse<JsonElement>> GetChatCountAsync(CancellationToken ct = default) => throw new NotImplementedException();
     public Task<ApiResponse<Chat>> CreateChatAsync(List<string> addresses, string? message, string service, string method = "private-api", CancellationToken ct = default) => throw new NotImplementedException();
     public Task<ApiResponse<Chat>> UpdateChatAsync(string guid, string displayName, CancellationToken ct = default) => throw new NotImplementedException();
     public Task<ApiResponse<JsonElement>> DeleteChatAsync(string guid, CancellationToken ct = default) =>
@@ -360,13 +360,13 @@ internal class MockApiService : IBlueBubblesApiService
     public Task<ApiResponse<Chat>> AddParticipantAsync(string chatGuid, string address, CancellationToken ct = default) => throw new NotImplementedException();
     public Task<ApiResponse<Chat>> RemoveParticipantAsync(string chatGuid, string address, CancellationToken ct = default) => throw new NotImplementedException();
     public Task<ApiResponse<JsonElement>> LeaveChatAsync(string guid, CancellationToken ct = default) => throw new NotImplementedException();
-    public Task<ApiResponse<JsonElement>> DeleteMessageFromChatAsync(string chatGuid, string messageGuid, CancellationToken ct = default) =>
+    public virtual Task<ApiResponse<JsonElement>> DeleteMessageFromChatAsync(string chatGuid, string messageGuid, CancellationToken ct = default) =>
         DeleteMessageFunc is not null ? DeleteMessageFunc(chatGuid, messageGuid) : throw new NotImplementedException();
-    public Task<ApiResponse<List<Message>>> QueryMessagesAsync(List<string>? withQuery = null, List<object>? where = null, string sort = "DESC", long? before = null, long? after = null, string? chatGuid = null, int offset = 0, int limit = 100, bool convertAttachments = true, CancellationToken ct = default) => throw new NotImplementedException();
+    public virtual Task<ApiResponse<List<Message>>> QueryMessagesAsync(List<string>? withQuery = null, List<object>? where = null, string sort = "DESC", long? before = null, long? after = null, string? chatGuid = null, int offset = 0, int limit = 100, bool convertAttachments = true, CancellationToken ct = default) => throw new NotImplementedException();
     public Task<ApiResponse<Message>> GetMessageAsync(string guid, string? withQuery = null, CancellationToken ct = default) => throw new NotImplementedException();
     public Task<byte[]> GetEmbeddedMediaAsync(string guid, CancellationToken ct = default) => throw new NotImplementedException();
     public Task<ApiResponse<JsonElement>> GetMessageCountAsync(long? after = null, long? before = null, CancellationToken ct = default) => throw new NotImplementedException();
-    public Task<ApiResponse<JsonElement>> GetUpdatedMessageCountAsync(long? after = null, long? before = null, CancellationToken ct = default) => throw new NotImplementedException();
+    public virtual Task<ApiResponse<JsonElement>> GetUpdatedMessageCountAsync(long? after = null, long? before = null, CancellationToken ct = default) => throw new NotImplementedException();
     public Task<ApiResponse<JsonElement>> GetMyMessageCountAsync(long? after = null, long? before = null, CancellationToken ct = default) => throw new NotImplementedException();
     public Task<ApiResponse<Message>> SendMultipartAsync(string chatGuid, string tempGuid, List<Dictionary<string, object?>> parts, string? effectId = null, string? subject = null, string? selectedMessageGuid = null, int? partIndex = null, bool? ddScan = null, CancellationToken ct = default) => throw new NotImplementedException();
     public Task<ApiResponse<Message>> SendTapbackAsync(string chatGuid, string selectedMessageText, string selectedMessageGuid, string reaction, int? partIndex = null, CancellationToken ct = default) => throw new NotImplementedException();

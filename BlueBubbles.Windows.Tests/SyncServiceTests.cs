@@ -715,10 +715,8 @@ internal class SyncTestProgress<T> : IProgress<T>
 
 internal record ChatMessageCall(string Guid, long? Before, long? After, int Offset, int Limit);
 
-internal class SyncMockApiService : IBlueBubblesApiService
+internal class SyncMockApiService : MockApiService
 {
-    public string? OriginOverride { get; set; }
-
     private readonly List<Chat> _chats;
     private readonly Dictionary<string, List<Message>> _chatMessages;
     private readonly Action? _onQueryChats;
@@ -751,7 +749,7 @@ internal class SyncMockApiService : IBlueBubblesApiService
         _updatedMessages = updatedMessages;
     }
 
-    public Task<ApiResponse<JsonElement>> GetChatCountAsync(CancellationToken ct = default)
+    public override Task<ApiResponse<JsonElement>> GetChatCountAsync(CancellationToken ct = default)
     {
         ct.ThrowIfCancellationRequested();
         var total = _chatCountOverride ?? _chats.Count;
@@ -759,7 +757,7 @@ internal class SyncMockApiService : IBlueBubblesApiService
         return Task.FromResult(new ApiResponse<JsonElement>(200, "OK", json, null));
     }
 
-    public Task<ApiResponse<List<Chat>>> QueryChatsAsync(
+    public override Task<ApiResponse<List<Chat>>> QueryChatsAsync(
         List<string>? withQuery = null, int offset = 0, int limit = 100,
         string? sort = null, CancellationToken ct = default)
     {
@@ -770,7 +768,7 @@ internal class SyncMockApiService : IBlueBubblesApiService
         return Task.FromResult(new ApiResponse<List<Chat>>(200, "OK", page, null));
     }
 
-    public Task<ApiResponse<List<Message>>> GetChatMessagesAsync(
+    public override Task<ApiResponse<List<Message>>> GetChatMessagesAsync(
         string guid, string? withQuery = null, string sort = "DESC",
         long? before = null, long? after = null,
         int offset = 0, int limit = 100, CancellationToken ct = default)
@@ -795,42 +793,9 @@ internal class SyncMockApiService : IBlueBubblesApiService
         return Task.FromResult(new ApiResponse<List<Message>>(200, "OK", page, null));
     }
 
-    // Stubs — only sync-related methods are implemented
-    public Task<ApiResponse<JsonElement>> PingAsync(CancellationToken ct = default) => throw new NotImplementedException();
-    public Task<ApiResponse<JsonElement>> PingAddressAsync(string origin, CancellationToken ct = default) => throw new NotImplementedException();
-    public Task<ApiResponse<ServerInfo>> GetServerInfoAsync(CancellationToken ct = default) => throw new NotImplementedException();
-    public Task<ApiResponse<JsonElement>> SoftRestartAsync(CancellationToken ct = default) => throw new NotImplementedException();
-    public Task<ApiResponse<JsonElement>> HardRestartAsync(CancellationToken ct = default) => throw new NotImplementedException();
-    public Task<ApiResponse<JsonElement>> CheckUpdateAsync(CancellationToken ct = default) => throw new NotImplementedException();
-    public Task<ApiResponse<JsonElement>> InstallUpdateAsync(CancellationToken ct = default) => throw new NotImplementedException();
-    public Task<ApiResponse<JsonElement>> GetStatTotalsAsync(CancellationToken ct = default) => throw new NotImplementedException();
-    public Task<ApiResponse<JsonElement>> GetStatMediaAsync(bool byChat = false, CancellationToken ct = default) => throw new NotImplementedException();
-    public Task<ApiResponse<JsonElement>> GetServerLogsAsync(int count = 10000, CancellationToken ct = default) => throw new NotImplementedException();
-    public Task<ApiResponse<JsonElement>> LockMacAsync(CancellationToken ct = default) => throw new NotImplementedException();
-    public Task<ApiResponse<JsonElement>> RestartImessageAsync(CancellationToken ct = default) => throw new NotImplementedException();
-    public Task<ApiResponse<JsonElement>> AddFcmDeviceAsync(string name, string identifier, CancellationToken ct = default) => throw new NotImplementedException();
-    public Task<ApiResponse<JsonElement>> GetFcmClientAsync(CancellationToken ct = default) => throw new NotImplementedException();
-    public Task<ApiResponse<Attachment>> GetAttachmentInfoAsync(string guid, CancellationToken ct = default) => throw new NotImplementedException();
-    public Task<byte[]> DownloadAttachmentAsync(string guid, bool original = false, IProgress<double>? progress = null, CancellationToken ct = default) => throw new NotImplementedException();
-    public Task<byte[]> ForceDownloadAttachmentAsync(string guid, IProgress<double>? progress = null, CancellationToken ct = default) => throw new NotImplementedException();
-    public Task<byte[]> DownloadLivePhotoAsync(string guid, IProgress<double>? progress = null, CancellationToken ct = default) => throw new NotImplementedException();
-    public Task<byte[]> GetAttachmentBlurhashAsync(string guid, CancellationToken ct = default) => throw new NotImplementedException();
-    public Task<ApiResponse<JsonElement>> GetAttachmentCountAsync(CancellationToken ct = default) => throw new NotImplementedException();
-    public Task<ApiResponse<Chat>> GetChatAsync(string guid, string? withQuery = null, CancellationToken ct = default) => throw new NotImplementedException();
-    public Task<ApiResponse<Chat>> CreateChatAsync(List<string> addresses, string? message, string service, string method = "private-api", CancellationToken ct = default) => throw new NotImplementedException();
-    public Task<ApiResponse<Chat>> UpdateChatAsync(string guid, string displayName, CancellationToken ct = default) => throw new NotImplementedException();
-    public Task<ApiResponse<JsonElement>> DeleteChatAsync(string guid, CancellationToken ct = default) => throw new NotImplementedException();
-    public Task<ApiResponse<JsonElement>> MarkChatReadAsync(string guid, CancellationToken ct = default) => throw new NotImplementedException();
-    public Task<ApiResponse<JsonElement>> MarkChatUnreadAsync(string guid, CancellationToken ct = default) => throw new NotImplementedException();
-    public Task<byte[]> GetChatIconAsync(string guid, CancellationToken ct = default) => throw new NotImplementedException();
-    public Task<ApiResponse<JsonElement>> SetChatIconAsync(string guid, Stream iconStream, string fileName, CancellationToken ct = default) => throw new NotImplementedException();
-    public Task<ApiResponse<JsonElement>> DeleteChatIconAsync(string guid, CancellationToken ct = default) => throw new NotImplementedException();
-    public Task<ApiResponse<Chat>> AddParticipantAsync(string chatGuid, string address, CancellationToken ct = default) => throw new NotImplementedException();
-    public Task<ApiResponse<Chat>> RemoveParticipantAsync(string chatGuid, string address, CancellationToken ct = default) => throw new NotImplementedException();
-    public Task<ApiResponse<JsonElement>> LeaveChatAsync(string guid, CancellationToken ct = default) => throw new NotImplementedException();
-    public Task<ApiResponse<JsonElement>> DeleteMessageFromChatAsync(string chatGuid, string messageGuid, CancellationToken ct = default) =>
+    public override Task<ApiResponse<JsonElement>> DeleteMessageFromChatAsync(string chatGuid, string messageGuid, CancellationToken ct = default) =>
         Task.FromResult(new ApiResponse<JsonElement>(200, "OK", default, null));
-    public Task<ApiResponse<List<Message>>> QueryMessagesAsync(List<string>? withQuery = null, List<object>? where = null, string sort = "DESC", long? before = null, long? after = null, string? chatGuid = null, int offset = 0, int limit = 100, bool convertAttachments = true, CancellationToken ct = default)
+    public override Task<ApiResponse<List<Message>>> QueryMessagesAsync(List<string>? withQuery = null, List<object>? where = null, string sort = "DESC", long? before = null, long? after = null, string? chatGuid = null, int offset = 0, int limit = 100, bool convertAttachments = true, CancellationToken ct = default)
     {
         ct.ThrowIfCancellationRequested();
 
@@ -847,43 +812,17 @@ internal class SyncMockApiService : IBlueBubblesApiService
         if (_queryMessages is null) throw new NotImplementedException();
         return Task.FromResult(new ApiResponse<List<Message>>(200, "OK", _queryMessages(offset), null));
     }
-    public Task<ApiResponse<Message>> GetMessageAsync(string guid, string? withQuery = null, CancellationToken ct = default) => throw new NotImplementedException();
-    public Task<byte[]> GetEmbeddedMediaAsync(string guid, CancellationToken ct = default) => throw new NotImplementedException();
-    public Task<ApiResponse<JsonElement>> GetMessageCountAsync(long? after = null, long? before = null, CancellationToken ct = default) => throw new NotImplementedException();
-    public Task<ApiResponse<JsonElement>> GetUpdatedMessageCountAsync(long? after = null, long? before = null, CancellationToken ct = default)
+    public override Task<ApiResponse<JsonElement>> GetUpdatedMessageCountAsync(long? after = null, long? before = null, CancellationToken ct = default)
     {
         var json = JsonSerializer.Deserialize<JsonElement>($"{{\"total\":{_updatedCount}}}");
         return Task.FromResult(new ApiResponse<JsonElement>(200, "OK", json, null));
     }
-    public Task<ApiResponse<JsonElement>> GetMyMessageCountAsync(long? after = null, long? before = null, CancellationToken ct = default) => throw new NotImplementedException();
-    public Task<ApiResponse<Message>> SendTextAsync(string chatGuid, string tempGuid, string message, string? method = null, string? effectId = null, string? subject = null, string? selectedMessageGuid = null, int? partIndex = null, bool? ddScan = null, CancellationToken ct = default) => throw new NotImplementedException();
-    public Task<ApiResponse<Message>> SendAttachmentAsync(string chatGuid, string tempGuid, Stream fileStream, string fileName, string? method = null, string? effectId = null, string? subject = null, string? selectedMessageGuid = null, int? partIndex = null, bool? isAudioMessage = null, IProgress<double>? progress = null, CancellationToken ct = default) => throw new NotImplementedException();
-    public Task<ApiResponse<Message>> SendMultipartAsync(string chatGuid, string tempGuid, List<Dictionary<string, object?>> parts, string? effectId = null, string? subject = null, string? selectedMessageGuid = null, int? partIndex = null, bool? ddScan = null, CancellationToken ct = default) => throw new NotImplementedException();
-    public Task<ApiResponse<Message>> SendTapbackAsync(string chatGuid, string selectedMessageText, string selectedMessageGuid, string reaction, int? partIndex = null, CancellationToken ct = default) => throw new NotImplementedException();
-    public Task<ApiResponse<Message>> UnsendMessageAsync(string messageGuid, int partIndex = 0, CancellationToken ct = default) => throw new NotImplementedException();
-    public Task<ApiResponse<Message>> EditMessageAsync(string messageGuid, string editedMessage, string backwardsCompatMessage, int partIndex = 0, CancellationToken ct = default) => throw new NotImplementedException();
-    public Task<ApiResponse<JsonElement>> NotifyMessageAsync(string messageGuid, CancellationToken ct = default) => throw new NotImplementedException();
-    public Task<ApiResponse<List<ScheduledMessage>>> GetScheduledMessagesAsync(CancellationToken ct = default) => throw new NotImplementedException();
-    public Task<ApiResponse<ScheduledMessage>> CreateScheduledMessageAsync(string chatGuid, string message, long scheduledForMs, string method = "private-api", string? effectId = null, string? subject = null, string? selectedMessageGuid = null, int? partIndex = null, Dictionary<string, object?>? schedule = null, CancellationToken ct = default) => throw new NotImplementedException();
-    public Task<ApiResponse<ScheduledMessage>> UpdateScheduledMessageAsync(int id, string chatGuid, string message, long scheduledForMs, string method = "private-api", string? effectId = null, string? subject = null, string? selectedMessageGuid = null, int? partIndex = null, Dictionary<string, object?>? schedule = null, CancellationToken ct = default) => throw new NotImplementedException();
-    public Task<ApiResponse<JsonElement>> DeleteScheduledMessageAsync(int id, CancellationToken ct = default) => throw new NotImplementedException();
-    public Task<ApiResponse<List<Handle>>> QueryHandlesAsync(List<string>? withQuery = null, string? address = null, int offset = 0, int limit = 100, CancellationToken ct = default) => throw new NotImplementedException();
-    public Task<ApiResponse<Handle>> GetHandleAsync(string guid, CancellationToken ct = default) => throw new NotImplementedException();
-    public Task<ApiResponse<JsonElement>> GetHandleFocusStateAsync(string address, CancellationToken ct = default) => throw new NotImplementedException();
-    public Task<ApiResponse<JsonElement>> GetIMessageAvailabilityAsync(string address, CancellationToken ct = default) => throw new NotImplementedException();
-    public Task<ApiResponse<JsonElement>> GetHandleCountAsync(CancellationToken ct = default) => throw new NotImplementedException();
-    public Task<ApiResponse<JsonElement>> GetAccountInfoAsync(CancellationToken ct = default) => throw new NotImplementedException();
-    public Task<ApiResponse<JsonElement>> GetAccountContactAsync(CancellationToken ct = default) => throw new NotImplementedException();
-    public Task<ApiResponse<JsonElement>> SetAccountAliasAsync(string alias, CancellationToken ct = default) => throw new NotImplementedException();
-    public Task<ApiResponse<JsonElement>> GetSettingsBackupAsync(CancellationToken ct = default) => throw new NotImplementedException();
-    public Task<ApiResponse<JsonElement>> SetSettingsBackupAsync(string name, Dictionary<string, object?> data, CancellationToken ct = default) => throw new NotImplementedException();
-    public Task<ApiResponse<JsonElement>> DeleteSettingsBackupAsync(string name, CancellationToken ct = default) => throw new NotImplementedException();
 }
 
-internal class MockFirebaseService : IFirebaseService
+internal class MockFirebaseService(string? serverUrl = null) : IFirebaseService
 {
     public Task FetchAndStoreConfigAsync(CancellationToken ct = default) => Task.CompletedTask;
-    public Task<string?> FetchNewServerUrlAsync(CancellationToken ct = default) => Task.FromResult<string?>(null);
+    public Task<string?> FetchNewServerUrlAsync(CancellationToken ct = default) => Task.FromResult(serverUrl);
 }
 
 internal class MockSettingsService : ISettingsService
@@ -894,6 +833,10 @@ internal class MockSettingsService : ISettingsService
 
 internal class MockChatsService : IChatsService
 {
+    public List<(string ChatGuid, string? Text, long DateCreated, bool IsFromMe)> HandledNewMessages { get; } = [];
+    public List<string> EnsuredChats { get; } = [];
+    public List<Chat> AppliedChatUpdates { get; } = [];
+    public event Action? ChatUpdateApplied;
     public List<string> PersistedNotifications { get; } = [];
     public List<MessagePersistKind> PersistedKinds { get; } = [];
     public IReadOnlyList<ChatWithParticipants> Chats => [];
@@ -904,7 +847,11 @@ internal class MockChatsService : IChatsService
     public event EventHandler<MessagesPersistedEventArgs>? MessagesPersisted;
     public Task LoadChatsAsync() => Task.CompletedTask;
     public Task LoadArchivedChatsAsync() => Task.CompletedTask;
-    public Task HandleNewMessageAsync(string chatGuid, string? messageText, long dateCreated, bool isFromMe, string? senderAddress = null) => Task.CompletedTask;
+    public Task HandleNewMessageAsync(string chatGuid, string? messageText, long dateCreated, bool isFromMe, string? senderAddress = null)
+    {
+        HandledNewMessages.Add((chatGuid, messageText, dateCreated, isFromMe));
+        return Task.CompletedTask;
+    }
     public Task MarkChatReadAsync(string chatGuid, bool read, bool notifyServer = true) => Task.CompletedTask;
     public Task TogglePinAsync(string chatGuid) => Task.CompletedTask;
     public Task ReorderPinsAsync(List<string> chatGuids) => Task.CompletedTask;
@@ -920,8 +867,17 @@ internal class MockChatsService : IChatsService
     public Task<bool> DeleteChatIconAsync(string chatGuid) => Task.FromResult(true);
     public string? FindExistingChatGuid(IEnumerable<string> addresses) => null;
     public Task EnsureChatInDatabaseAsync(Chat chat, string? messageText) => Task.CompletedTask;
-    public Task EnsureChatExistsAsync(Chat chatData) => Task.CompletedTask;
-    public Task ApplyChatUpdateAsync(Chat chatData) => Task.CompletedTask;
+    public Task EnsureChatExistsAsync(Chat chatData)
+    {
+        EnsuredChats.Add(chatData.Guid);
+        return Task.CompletedTask;
+    }
+    public Task ApplyChatUpdateAsync(Chat chatData)
+    {
+        AppliedChatUpdates.Add(chatData);
+        ChatUpdateApplied?.Invoke();
+        return Task.CompletedTask;
+    }
     public void NotifyMessagesPersisted(string chatGuid, MessagePersistKind kind)
     {
         PersistedNotifications.Add(chatGuid);

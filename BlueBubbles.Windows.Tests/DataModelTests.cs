@@ -2,34 +2,15 @@ using System.Text.Json;
 using BlueBubbles.Core.Data;
 using BlueBubbles.Core.Data.Entities;
 using BlueBubbles.Core.Models;
-using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 
 namespace BlueBubbles.Windows.Tests;
 
 public class DataModelTests : IDisposable
 {
-    private readonly SqliteConnection _connection;
-    private readonly BlueBubblesDbContext _db;
+    private readonly BlueBubblesDbContext _db = TestDbContextFactory.Create().CreateDbContext();
 
-    public DataModelTests()
-    {
-        _connection = new SqliteConnection("DataSource=:memory:");
-        _connection.Open();
-
-        var options = new DbContextOptionsBuilder<BlueBubblesDbContext>()
-            .UseSqlite(_connection)
-            .Options;
-
-        _db = new BlueBubblesDbContext(options);
-        _db.Database.EnsureCreated();
-    }
-
-    public void Dispose()
-    {
-        _db.Dispose();
-        _connection.Dispose();
-    }
+    public void Dispose() => _db.Dispose();
 
     [Fact]
     public void GuidIndexes_EnforceUniqueness()

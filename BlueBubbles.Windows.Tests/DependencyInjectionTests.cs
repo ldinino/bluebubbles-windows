@@ -15,7 +15,7 @@ public class DependencyInjectionTests
         var services = new ServiceCollection();
         services.AddSingleton<AppSettings>();
         services.AddSingleton<ServerConfiguration>();
-        services.AddSingleton<ICredentialService, StubCredentialService>();
+        services.AddSingleton<ICredentialService, FakeCredentialService>();
         services.AddSingleton<ISettingsService, SettingsService>();
 
         var sp = services.BuildServiceProvider();
@@ -40,13 +40,5 @@ public class DependencyInjectionTests
             FcmApplicationId = "test-app-id"
         };
         Assert.True(config.HasValidFcmData);
-    }
-
-    // Stubs
-    private class StubCredentialService : ICredentialService
-    {
-        public void SavePassword(string password) { }
-        public string? GetPassword() => null;
-        public void DeletePassword() { }
     }
 }

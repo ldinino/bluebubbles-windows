@@ -7,13 +7,13 @@ namespace BlueBubbles.Windows.Tests;
 
 public class IncomingMessageProcessorTests
 {
-    private static (IncomingMessageProcessor Processor, ActionHandler Handler, RecordingMessagesService MsgSvc, RecordingChatsService ChatsSvc)
+    private static (IncomingMessageProcessor Processor, ActionHandler Handler, RecordingMessagesService MsgSvc, MockChatsService ChatsSvc)
         CreateProcessor()
     {
         var handler = new ActionHandler();
         var msgSvc = new RecordingMessagesService();
-        var chatsSvc = new RecordingChatsService();
-        var notifSvc = new NoOpNotificationService();
+        var chatsSvc = new MockChatsService();
+        var notifSvc = new RecordingNotificationService();
         var processor = new IncomingMessageProcessor(handler, msgSvc, chatsSvc, notifSvc);
         return (processor, handler, msgSvc, chatsSvc);
     }
@@ -250,7 +250,7 @@ public class IncomingMessageProcessorTests
         var handler = new ActionHandler();
         var msgSvc = new RecordingMessagesService();
         var notifSvc = new RecordingNotificationService();
-        var processor = new IncomingMessageProcessor(handler, msgSvc, new RecordingChatsService(), notifSvc);
+        var processor = new IncomingMessageProcessor(handler, msgSvc, new MockChatsService(), notifSvc);
         return (processor, handler, msgSvc, notifSvc);
     }
 
@@ -477,13 +477,6 @@ public class IncomingMessageProcessorTests
         """);
 }
 
-internal class NoOpNotificationService : INotificationService
-{
-    public void HandleNewMessage(NewMessageNotification notification) { }
-    public void ClearNotificationsForChat(string chatGuid) { }
-    public void ClearAllNotifications() { }
-}
-
 internal class RecordingMessagesService : IMessagesService
 {
     public List<(string ChatGuid, Message Message)> SavedMessages { get; } = [];
@@ -581,67 +574,4 @@ internal class RecordingNotificationService : INotificationService
     }
     public void ClearNotificationsForChat(string chatGuid) { }
     public void ClearAllNotifications() { }
-}
-
-internal class RecordingChatsService : IChatsService
-{
-    public List<(string ChatGuid, string? Text, long DateCreated, bool IsFromMe)> HandledNewMessages { get; } = [];
-    public List<string> EnsuredChats { get; } = [];
-    public List<Chat> AppliedChatUpdates { get; } = [];
-    public event Action? ChatUpdateApplied;
-    public List<string> PersistedNotifications { get; } = [];
-    public List<MessagePersistKind> PersistedKinds { get; } = [];
-
-    public IReadOnlyList<ChatWithParticipants> Chats => [];
-    public IReadOnlyList<ChatWithParticipants> ArchivedChats => [];
-
-    public event EventHandler? ChatsChanged;
-    public event EventHandler<string>? ChatUpdated;
-    public event EventHandler? ArchivedChatsChanged;
-    public event EventHandler<MessagesPersistedEventArgs>? MessagesPersisted;
-
-    public Task LoadChatsAsync() => Task.CompletedTask;
-    public Task LoadArchivedChatsAsync() => Task.CompletedTask;
-
-    public Task HandleNewMessageAsync(string chatGuid, string? messageText, long dateCreated, bool isFromMe, string? senderAddress = null)
-    {
-        HandledNewMessages.Add((chatGuid, messageText, dateCreated, isFromMe));
-        return Task.CompletedTask;
-    }
-
-    public Task MarkChatReadAsync(string chatGuid, bool read, bool notifyServer = true) => Task.CompletedTask;
-    public Task TogglePinAsync(string chatGuid) => Task.CompletedTask;
-    public Task ReorderPinsAsync(List<string> chatGuids) => Task.CompletedTask;
-    public Task ArchiveChatAsync(string chatGuid) => Task.CompletedTask;
-    public Task UnarchiveChatAsync(string chatGuid) => Task.CompletedTask;
-    public Task<bool> DeleteChatAsync(string chatGuid) => Task.FromResult(true);
-    public Task<bool> RenameChatAsync(string chatGuid, string newName) => Task.FromResult(true);
-    public Task ToggleMuteAsync(string chatGuid) => Task.CompletedTask;
-    public Task<bool> AddParticipantAsync(string chatGuid, string address) => Task.FromResult(true);
-    public Task<bool> RemoveParticipantAsync(string chatGuid, string address) => Task.FromResult(true);
-    public Task<bool> LeaveChatAsync(string chatGuid) => Task.FromResult(true);
-    public Task<bool> SetChatIconAsync(string chatGuid, Stream iconStream, string fileName) => Task.FromResult(true);
-    public Task<bool> DeleteChatIconAsync(string chatGuid) => Task.FromResult(true);
-    public string? FindExistingChatGuid(IEnumerable<string> addresses) => null;
-    public Task EnsureChatInDatabaseAsync(Chat chat, string? messageText) => Task.CompletedTask;
-
-    public Task EnsureChatExistsAsync(Chat chatData)
-    {
-        EnsuredChats.Add(chatData.Guid);
-        return Task.CompletedTask;
-    }
-
-    public Task ApplyChatUpdateAsync(Chat chatData)
-    {
-        AppliedChatUpdates.Add(chatData);
-        ChatUpdateApplied?.Invoke();
-        return Task.CompletedTask;
-    }
-
-    public void NotifyMessagesPersisted(string chatGuid, MessagePersistKind kind)
-    {
-        PersistedNotifications.Add(chatGuid);
-        PersistedKinds.Add(kind);
-        MessagesPersisted?.Invoke(this, new MessagesPersistedEventArgs(chatGuid, kind));
-    }
 }

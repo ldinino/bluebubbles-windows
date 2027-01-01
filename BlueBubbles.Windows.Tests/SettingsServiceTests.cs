@@ -340,13 +340,13 @@ public class SettingsServiceTests
             File.Delete(tempFile);
         }
     }
+}
 
-    private sealed class FakeCredentialService : ICredentialService
-    {
-        public string? Stored { get; set; }
+internal sealed class FakeCredentialService : ICredentialService
+{
+    public string? Stored { get; set; }
 
-        public void SavePassword(string password) => Stored = password;
-        public string? GetPassword() => Stored;
-        public void DeletePassword() => Stored = null;
-    }
+    public void SavePassword(string password) => Stored = password;
+    public string? GetPassword() => Stored;
+    public void DeletePassword() => Stored = null;
 }

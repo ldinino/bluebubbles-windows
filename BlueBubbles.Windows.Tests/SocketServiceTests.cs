@@ -6,12 +6,6 @@ namespace BlueBubbles.Windows.Tests;
 
 public class SocketServiceTests
 {
-    private sealed class FixedUrlFirebase(string url) : IFirebaseService
-    {
-        public Task FetchAndStoreConfigAsync(CancellationToken ct = default) => Task.CompletedTask;
-        public Task<string?> FetchNewServerUrlAsync(CancellationToken ct = default) => Task.FromResult<string?>(url);
-    }
-
     // Nothing listens on these loopback ports, so the restart that follows the refresh just fails.
     [Theory]
     [InlineData("https://127.0.0.1:1", "http://127.0.0.1:2", "https://127.0.0.1:1")]
@@ -21,7 +15,7 @@ public class SocketServiceTests
     {
         var config = new ServerConfiguration { ServerUrl = current, Password = "pw" };
         // A disconnected socket goes straight to refresh and restart, which uses none of the nulls.
-        var socket = new SocketService(config, null!, new FixedUrlFirebase(refreshed), new MockSettingsService(),
+        var socket = new SocketService(config, null!, new MockFirebaseService(refreshed), new MockSettingsService(),
             null!, null!, null!, new AppSettings());
         var log = new ConcurrentQueue<string>();
         void Capture(string entry) => log.Enqueue(entry);
