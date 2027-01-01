@@ -13,7 +13,7 @@ TEST-1, `UX1` UX-1, `S1` STRETCH-1, `SEC2` SEC-2, and `U1` is the in-app updater
 
 As of 2027-01-01. In a new Head Engineer chat, say "pick up from the roadmap".
 
-0.25.1 is released. Work down phase 1, starting with TEST-2.
+0.25.1 is released and TEST-2 is done. Work down phase 1, starting with CHORE-6.
 
 ## Release state
 
@@ -27,21 +27,20 @@ Latest release: **0.25.1** (`v0.25.1`, 2027-01-01).
 
 In working order.
 
-1. **TEST-2** Evaluate the tests and condense what we don't need.
-2. **CHORE-6** Remove Claude Code remnants.
-3. **CHORE-7** Check the dev machine's installed dependencies; uninstall what the project doesn't
+1. **CHORE-6** Remove Claude Code remnants.
+2. **CHORE-7** Check the dev machine's installed dependencies; uninstall what the project doesn't
    need, after the maintainer approves the list.
-4. **CHORE-8** Clone and build on any machine: drop unneeded local files (`.TRASH/`), commit what
+3. **CHORE-8** Clone and build on any machine: drop unneeded local files (`.TRASH/`), commit what
    is needed, document the dependency shortlist.
-5. **CHORE-9** Review the build, build-and-run and publish scripts with the updated toolchain:
+4. **CHORE-9** Review the build, build-and-run and publish scripts with the updated toolchain:
    clear, portable, consistent, secure, one-click, and documented where not one-click. Also stop
    upgrades keeping files a newer payload dropped: the versioned `mscordaccore` DLL stays behind
    at each .NET patch.
-6. **REFACTOR-4** Organize folders (source, tests, core, debug builds) and update scripts,
+5. **REFACTOR-4** Organize folders (source, tests, core, debug builds) and update scripts,
    dependencies and docs. Move short IDs in code, script and workflow comments to the new form.
-7. **DOC-1** One build and install document, replacing INSTALL.md.
-8. **DOC-2** Merge WRITING-GUIDE.md and release-notes.md.
-9. **DOC-3** Merge scope.md, DESIGN.md and PROTOCOL.md.
+6. **DOC-1** One build and install document, replacing INSTALL.md.
+7. **DOC-2** Merge WRITING-GUIDE.md and release-notes.md.
+8. **DOC-3** Merge scope.md, DESIGN.md and PROTOCOL.md.
 
 ## Phase 2: fixtures, README, logging, settings, sync (0.30.0)
 
@@ -85,6 +84,9 @@ In working order.
   touching locking.
 - **TEST-1** Some network and UI-thread services (for example `SocketService`, `FirebaseService`,
   `LinkPreviewService`) have no dedicated tests. Add seams when one regresses.
+- **TEST-3** No test fails if an attachment send, a new chat, or creating or updating a scheduled
+  message stops sending `method: "private-api"`. Only the text send is guarded (measured
+  2027-01-01 by breaking each; older than TEST-2).
 - **UX-1** Align existing strings with [WRITING-GUIDE.md](WRITING-GUIDE.md), starting with its
   copy-edit table. The unfocused-chats notification label and the setup-complete text are
   inaccurate, not just off-style (source read, 2026-12-31).
@@ -115,6 +117,7 @@ Follow-ups on closed work:
 | Release | Date | Contents |
 |---|---|---|
 | 0.25.1 | 2027-01-01 | SEC-2 .NET 10 (PR 20); SEC-3 security hardening (PR 22); CHORE-3 toolchain and release workflow (PR 23) |
+| none | 2027-01-01 | TEST-2 test cleanup (PR 24): 758 to 733 cases, shared test doubles, fixed waits and the crypto flake removed. Verified in Debug, Release and 20 repeat runs; every product-code break the old tests caught is still caught |
 | none | 2026-12-31 | CHORE-5 branch pruning; DOC-4 readable IDs in the docs (code comments follow with REFACTOR-4) |
 | 0.25.0 | 2026-08-29 | REFACTOR-1b, 1c, 1a-2, 2, 3 (one writer per entity, transport cleanup, dead scaffolding, single announcer); BUG-2b draw timing; BUG-2c, 2n, 8, 10, 11, 12; FEAT-6 export; BUG-2d, 9 closed by investigation |
 | 0.24.0 | 2026-08-23 | BUG-7 duplicate attachments; FEAT-5 toast actions; in-app updater |

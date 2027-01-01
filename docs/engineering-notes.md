@@ -26,8 +26,11 @@ live-server or installed-app behavior. Wire behavior is in [PROTOCOL.md](PROTOCO
   questions. Delete it afterwards and never copy values out.
 - `PerfStats.Session` is process-wide: a test using the facade must `Session.Reset()` and restore
   `AppLog.MinLevel` in a `finally`.
-- `CryptoUtilsTests.Decrypt_WrongPassword_Throws` is flaky: a wrong key passes PKCS7 padding
-  about 1 run in 250. Rerun before suspecting the change under test.
+- CryptoJS decryption has no integrity check: a wrong password passes PKCS7 padding about 1 time
+  in 250 and returns noise. A test that expects a throw needs a fixed ciphertext (2027-01-01).
+- To run many product-code breaks, gate each behind an environment variable in a disposable
+  clone and loop `dotnet test --no-build`: one build per side, no stale-assembly risk
+  (2027-01-01).
 
 ## Build and tooling
 
