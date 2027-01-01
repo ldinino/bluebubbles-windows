@@ -95,6 +95,15 @@ public class UrlDetectorTests
         => Assert.Equal(expected, UrlDetector.DisplayHost(url));
 
     [Theory]
+    [InlineData("https://example.com\u2026", "example.com\u2026")]
+    [InlineData("https://example.com\uFFFC", "example.com\uFFFC")]
+    [InlineData("https://example.com\uFFFD", "example.com\uFFFD")]
+    [InlineData("https://example.com\u200D", "example.com\u200D")]
+    [InlineData("https://exa\u200Cmple.com", "exa\u200Cmple.com")]
+    public void DisplayHost_WithoutAnAsciiForm_IsTheHostAsWritten(string url, string expected)
+        => Assert.Equal(expected, UrlDetector.DisplayHost(url));
+
+    [Theory]
     [InlineData("https://example.com", true)]
     [InlineData("  https://example.com  ", true)]
     [InlineData("hey https://example.com", false)]

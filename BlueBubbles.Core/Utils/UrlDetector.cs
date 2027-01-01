@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using BlueBubbles.Core.Services;
 
 namespace BlueBubbles.Core.Utils;
 
@@ -52,9 +53,19 @@ public static partial class UrlDetector
         => payloadUrls.FirstOrDefault(IsWebUrl)
            ?? Find(text).Select(t => t.Url).FirstOrDefault(IsWebUrl);
 
-    /// <summary>The host a URL points to, in its ASCII (punycode) form.</summary>
+    /// <summary>The host a URL points to, in its ASCII (punycode) form, or as written where it has
+    /// no such form.</summary>
     public static string DisplayHost(string url)
-        => Uri.TryCreate(url, UriKind.Absolute, out var uri) ? uri.IdnHost : url;
+    {
+        if (!Uri.TryCreate(url, UriKind.Absolute, out var uri)) return url;
+        try { return uri.IdnHost; }
+        catch (UriFormatException)
+        {
+            // TryCreate accepts some hosts that IdnHost cannot encode.
+            AppLog.Debug(LogCategory.Ui, "A link host has no ASCII form; showing it as written");
+            return uri.Host;
+        }
+    }
 
     /// <summary>The first URL in the text (a click target / preview fallback), or null.</summary>
     public static string? FirstUrl(string? text)
