@@ -6,7 +6,7 @@ investigation text is in git history (`docs/PUNCHLIST.md` and `docs/PUNCHLIST-AR
 removed 2026-12-31).
 
 **IDs:** releases before 0.23.0 reused numbers, so entries are grouped by series. Never reuse an
-ID; the next new bug is **BUG-28**.
+ID; the next new bug is **BUG-31**.
 
 ## Open and watching
 
@@ -38,6 +38,25 @@ reproduced or traced.
 A toast reply goes straight to `OutgoingMessageService`, so there is no bubble to mark as failed,
 nothing is logged and the chat's toasts are already cleared. The typed text is lost. Reproduced
 2027-01-01 with no server configured, using a simulated activation.
+
+### BUG-28: the About page hangs the app
+Reported by the maintainer on 0.25.x, 2027-01-01: opening Settings > About hangs the app, and so
+does checking for updates there.
+
+Reproduced 2027-01-01 (0.25.1 Debug build, throwaway profile): with about 290 log lines and About
+open, each new line freezes the window for about 1 s, and an update check writes a line. With a
+near-empty log nothing stalled, and opening About stayed quick in both cases. From source:
+`AboutSettingsPage` rewrites its whole log `TextBox` for every line, and
+`SettingsViewModel.LogText` grows for the whole session, past the 500-line `AppLog` cap.
+
+### BUG-29: a chat that fails to open fails again at every launch
+The last open chat is restored at launch, so anything that goes wrong while opening it repeats
+until that chat changes. In 0.25.0 certain message content closed the app this way (fixed in
+0.25.1, SEC-3); the restore itself is unchanged. Source read and the 0.25.1 audit, 2026-12-31.
+
+### BUG-30: a message with hundreds of addresses renders very slowly
+About 40 s, roughly 15 s of it even without links. Measured in the 0.25.1 audit, 2026-12-31; not
+retested.
 
 ### BUG-20: the one-time sync heal runs on every launch
 `SettingsService` neither saves nor loads `SyncModelVersion` or `LastUpdatedSync`, so every launch

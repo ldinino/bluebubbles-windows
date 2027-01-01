@@ -13,50 +13,35 @@ TEST-1, `UX1` UX-1, `S1` STRETCH-1, `SEC2` SEC-2, and `U1` is the in-app updater
 
 As of 2027-01-01. In a new Head Engineer chat, say "pick up from the roadmap".
 
-1. SEC-2: the maintainer's checks of the 0.25.1 dry-run installer passed on 2027-01-01, with
-   BUG-24 deferred. Release 0.25.1 when the maintainer says so.
-2. Work down phase 1.
+1. 0.25.1 is released. Work down phase 1, starting with TEST-2.
 
 Private SEC-3 notes are on the maintainer's machine, not in the repo, under
 `%USERPROFILE%\.copilot\session-state\`: `d32ac4bc-955a-472f-bdd2-547acbcdb426\files\` (brief and
 review), `1eca4514-7ce1-453d-8fde-b5f78aa9fe80\files\sec-3-handoff.md` and
-`ddceab45-5a6b-477e-b9b1-c9b48e3e6fec\files\sec-3-merge.md` (what to record after 0.25.1 ships,
-and an open decision).
+`ddceab45-5a6b-477e-b9b1-c9b48e3e6fec\files\sec-3-merge.md` (still open items).
 
 ## Release state
 
-Latest release: **0.25.0** (`v0.25.0`, 2026-08-29). `main` is at 0.25.1, unreleased.
+Latest release: **0.25.1** (`v0.25.1`, 2027-01-01).
 
 | Next releases | Contents |
 |---|---|
-| 0.25.1 | Phase 1 security update: .NET 10, security fixes and toolchain update (all merged) |
 | 0.30.0 | Phases 2 and 3 (requested as "0.3"; 0.3.0 would sort below 0.25.1, so agreed as 0.30.0) |
 
 ## Phase 0: branch pruning
 
 - **CHORE-5** Done 2026-12-31. Local has only `main`, one worktree, no stashes. Deleted
-  `imessage-win` and closed Dependabot PR 19 (obsolete). The one other remote branch is Dependabot
-  PR 21's: superseded by CHORE-3, do not merge.
+  `imessage-win` and closed Dependabot PR 19 (obsolete). Dependabot PR 21 closed once CHORE-3
+  made it obsolete.
 
 ## Phase 1: security update (0.25.1) and project hygiene
 
-In working order. Only SEC-2 is left before 0.25.1.
+In working order.
 
-1. **SEC-3** Done 2026-12-31 (PR 22). Security review fixes: 758/758 Debug and Release, clean
-   build, and in-app checks on invented data. Routine patching: public text stays brief and
-   findings stay out of the repo.
-2. **CHORE-3** Done 2027-01-01 (PR 23). Windows App SDK 2.7.2, CommunityToolkit.WinUI 8.3, SDK
-   BuildTools, vendored Insights DLL removed (upgrades delete it) and release workflow hardening.
-   Clean build, 758/758, dry run, launches and a simulated toast activation. A real toast click
-   and the installer upgrade are checked under SEC-2. The `publish_release=true` job has never
-   run.
-3. **SEC-2** Release 0.25.1 (maintainer, 2026-12-31: the hardening and the toolchain update ship
-   together). Until then 0.25.0 installs stay on unsupported .NET 8 and System.Text.Json 10.0.8
-   (two high advisories). The maintainer's checks of the dry-run installer passed 2027-01-01
-   (upgrade, toasts, shell, appearance, links, files, Google sign-in); the local connection
-   works, but its Settings page does not (BUG-24, deferred). Left: release, then record the
-   updater's first real run from a 0.25.0 install (the 0.24.0 -> 0.25.0 hop has no recorded
-   result).
+1. **SEC-3** Done 2026-12-31 (PR 22). Routine patching: public text stays brief and findings stay
+   out of the repo.
+2. **CHORE-3** Done 2027-01-01 (PR 23).
+3. **SEC-2** Done 2027-01-01: 0.25.1 released.
 4. **TEST-2** Evaluate the tests and condense what we don't need.
 5. **CHORE-6** Remove Claude Code remnants.
 6. **CHORE-7** Check the dev machine's installed dependencies; uninstall what the project doesn't
@@ -82,11 +67,13 @@ In working order. Only SEC-2 is left before 0.25.1.
   is far too dense and developer-minded.
 - **FEAT-8** Better, opt-in logging; better server log retrieval (find out whether debug logs can
   be enabled or parsed remotely).
+- **BUG-28** The About page hangs the app. Its log view is the cause found so far; fix it with
+  FEAT-8, or sooner on its own.
 - **CLEANUP-4** Clean up settings and remove the archive feature (archived chats must reappear in
   the list). No persistent notices that cannot be dismissed (Backup export and Private API pages).
-- **REFACTOR-5** Threading and conversation list: performance, flicker, BUG-23.
+- **REFACTOR-5** Threading and conversation list: performance, flicker, BUG-23 and BUG-30.
 - **REFACTOR-6** Database: drift after long periods forces resyncs. Remote delete sync-down and
-  true-ups. Includes BUG-21, BUG-20 (fix BUG-21 with or before it) and BUG-22.
+  true-ups. Includes BUG-21, BUG-20 (fix BUG-21 with or before it), BUG-22 and BUG-29.
 
 ## Phase 3: attachments, look and feel (0.30.0)
 
@@ -139,6 +126,7 @@ Follow-ups on closed work:
 
 | Release | Date | Contents |
 |---|---|---|
+| 0.25.1 | 2027-01-01 | SEC-2 .NET 10; SEC-3 security hardening; CHORE-3 toolchain and release workflow. Maintainer checked the installer and the in-app update from 0.25.0 |
 | 0.25.0 | 2026-08-29 | REFACTOR-1b, 1c, 1a-2, 2, 3 (one writer per entity, transport cleanup, dead scaffolding, single announcer); BUG-2b draw timing; BUG-2c, 2n, 8, 10, 11, 12; FEAT-6 export; BUG-2d, 9 closed by investigation |
 | 0.24.0 | 2026-08-23 | BUG-7 duplicate attachments; FEAT-5 toast actions; in-app updater |
 | 0.23.0 | 2026-08-13 | BUG-1, BUG-2 family, BUG-4 to 6; CLEANUP-1 to 3 removed unused settings; REFACTOR-1a message writer; BUG-3 won't fix |
