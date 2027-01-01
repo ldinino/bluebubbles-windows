@@ -58,9 +58,14 @@ public class CryptoUtilsTests
     [Fact]
     public void Decrypt_WrongPassword_Throws()
     {
-        var encrypted = CryptoUtils.EncryptAESCryptoJS("secret data", "correct-password");
+        // A fixed ciphertext, so the outcome cannot vary. With a random salt about 1 wrong key in 256
+        // leaves valid PKCS7 padding and returns noise instead of throwing. Made independently with:
+        // openssl enc -aes-256-cbc -md md5 -base64 -pass pass:invented-correct-password
+        const string encrypted = "U2FsdGVkX1+r+/TkpOwVW2PTTX8dxcaGtI66LnrJV3c0x//tMeq36+EvDjFnurdj";
 
+        Assert.Equal("invented secret message",
+            CryptoUtils.DecryptAESCryptoJS(encrypted, "invented-correct-password"));
         Assert.ThrowsAny<Exception>(() =>
-            CryptoUtils.DecryptAESCryptoJS(encrypted, "wrong-password"));
+            CryptoUtils.DecryptAESCryptoJS(encrypted, "invented-wrong-password"));
     }
 }

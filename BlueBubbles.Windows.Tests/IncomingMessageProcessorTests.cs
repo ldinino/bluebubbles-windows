@@ -7,21 +7,40 @@ namespace BlueBubbles.Windows.Tests;
 
 public class IncomingMessageProcessorTests
 {
-    private static (IncomingMessageProcessor Processor, ActionHandler Handler, RecordingMessagesService MsgSvc, MockChatsService ChatsSvc)
-        CreateProcessor()
+    private const string SentinelGuid = "msg-sentinel";
+
+    private static (IncomingMessageProcessor Processor, ActionHandler Handler, RecordingMessagesService MsgSvc,
+        MockChatsService ChatsSvc, RecordingNotificationService NotifSvc) CreateProcessor()
     {
         var handler = new ActionHandler();
         var msgSvc = new RecordingMessagesService();
         var chatsSvc = new MockChatsService();
         var notifSvc = new RecordingNotificationService();
         var processor = new IncomingMessageProcessor(handler, msgSvc, chatsSvc, notifSvc);
-        return (processor, handler, msgSvc, chatsSvc);
+        return (processor, handler, msgSvc, chatsSvc, notifSvc);
+    }
+
+    // The processor handles one event at a time, in arrival order, and notifying is the last thing it
+    // does for a new message. So once the sentinel's notification arrives, everything sent before it
+    // is finished and "nothing happened" can be asserted without waiting out a fixed delay.
+    private static async Task DrainAsync(ActionHandler handler, RecordingNotificationService notifSvc)
+    {
+        var drained = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        notifSvc.NotificationAdded += n =>
+        {
+            if (n.MessageGuid == SentinelGuid) drained.TrySetResult();
+        };
+
+        handler.HandleEvent(SocketEvents.NewMessage, NewMessageJson(SentinelGuid), "Test");
+
+        await Task.WhenAny(drained.Task, Task.Delay(5000));
+        Assert.True(drained.Task.IsCompleted, "The queue did not drain");
     }
 
     [Fact]
     public async Task NewMessage_SavesAndUpdatesChat()
     {
-        var (processor, handler, msgSvc, chatsSvc) = CreateProcessor();
+        var (processor, handler, msgSvc, chatsSvc, _) = CreateProcessor();
         processor.Start();
 
         var processedTcs = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -55,7 +74,7 @@ public class IncomingMessageProcessorTests
 
         handler.HandleEvent(SocketEvents.NewMessage, json, "Test");
 
-        var completed = await Task.WhenAny(processedTcs.Task, Task.Delay(3000));
+        var completed = await Task.WhenAny(processedTcs.Task, Task.Delay(5000));
         Assert.True(processedTcs.Task.IsCompleted, "MessageProcessed was not fired");
 
         Assert.Single(msgSvc.SavedMessages);
@@ -77,11 +96,11 @@ public class IncomingMessageProcessorTests
     [Fact]
     public async Task AssociatedMessage_Skipped()
     {
-        var (processor, handler, msgSvc, chatsSvc) = CreateProcessor();
+        var (processor, handler, msgSvc, _, notifSvc) = CreateProcessor();
         processor.Start();
 
-        var firedTcs = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        processor.MessageProcessed += (_, _) => firedTcs.TrySetResult();
+        var processed = 0;
+        processor.MessageProcessed += (_, _) => Interlocked.Increment(ref processed);
 
         // Fire the event manually
         var json = JsonSerializer.Deserialize<JsonElement>($$"""
@@ -109,17 +128,17 @@ public class IncomingMessageProcessorTests
         """);
 
         handler.HandleEvent(SocketEvents.NewMessage, json, "Test");
+        await DrainAsync(handler, notifSvc);
 
-        // Wait briefly — the event should NOT fire
-        await Task.Delay(500);
-        Assert.False(firedTcs.Task.IsCompleted);
-        Assert.Empty(msgSvc.SavedMessages);
+        // Only the sentinel got through.
+        Assert.Equal(1, processed);
+        Assert.Equal(SentinelGuid, Assert.Single(msgSvc.SavedMessages).Message.Guid);
     }
 
     [Fact]
     public async Task UpdatedMessage_UpdatesInDb()
     {
-        var (processor, handler, msgSvc, _) = CreateProcessor();
+        var (processor, handler, msgSvc, _, notifSvc) = CreateProcessor();
         processor.Start();
 
         var json = JsonSerializer.Deserialize<JsonElement>("""
@@ -145,8 +164,7 @@ public class IncomingMessageProcessorTests
         """);
 
         handler.HandleEvent(SocketEvents.UpdatedMessage, json, "Test");
-
-        await Task.Delay(500);
+        await DrainAsync(handler, notifSvc);
 
         Assert.Single(msgSvc.UpdatedMessages);
         Assert.Equal("msg-200", msgSvc.UpdatedMessages[0].Guid);
@@ -155,11 +173,12 @@ public class IncomingMessageProcessorTests
     [Fact]
     public async Task ProcessedEvent_IncludesChatGuidAndIsFromMe()
     {
-        var (processor, handler, _, _) = CreateProcessor();
+        var (processor, handler, _, _, _) = CreateProcessor();
         processor.Start();
 
-        IncomingMessageProcessedEventArgs? args = null;
-        processor.MessageProcessed += (_, e) => args = e;
+        var processed = new TaskCompletionSource<IncomingMessageProcessedEventArgs>(
+            TaskCreationOptions.RunContinuationsAsynchronously);
+        processor.MessageProcessed += (_, e) => processed.TrySetResult(e);
 
         var json = JsonSerializer.Deserialize<JsonElement>("""
         {
@@ -187,17 +206,18 @@ public class IncomingMessageProcessorTests
 
         handler.HandleEvent(SocketEvents.NewMessage, json, "Test");
 
-        await Task.Delay(1000);
+        await Task.WhenAny(processed.Task, Task.Delay(5000));
+        Assert.True(processed.Task.IsCompleted, "MessageProcessed was not fired");
 
-        Assert.NotNull(args);
-        Assert.Equal("iMessage;-;+19998887777", args!.ChatGuid);
+        var args = await processed.Task;
+        Assert.Equal("iMessage;-;+19998887777", args.ChatGuid);
         Assert.True(args.IsFromMe);
     }
 
     [Fact]
     public async Task MultipleMessages_ProcessedSequentially()
     {
-        var (processor, handler, msgSvc, _) = CreateProcessor();
+        var (processor, handler, msgSvc, _, _) = CreateProcessor();
         processor.Start();
 
         var processedCount = 0;
@@ -244,16 +264,6 @@ public class IncomingMessageProcessorTests
         Assert.Equal("msg-seq-2", msgSvc.SavedMessages[2].Message.Guid);
     }
 
-    private static (IncomingMessageProcessor Processor, ActionHandler Handler, RecordingMessagesService MsgSvc, RecordingNotificationService NotifSvc)
-        CreateProcessorWithNotifications()
-    {
-        var handler = new ActionHandler();
-        var msgSvc = new RecordingMessagesService();
-        var notifSvc = new RecordingNotificationService();
-        var processor = new IncomingMessageProcessor(handler, msgSvc, new MockChatsService(), notifSvc);
-        return (processor, handler, msgSvc, notifSvc);
-    }
-
     private static JsonElement ReactionJson(string guid, string associatedGuid, string type, bool isFromMe)
         => JsonSerializer.Deserialize<JsonElement>($$"""
         {
@@ -282,7 +292,7 @@ public class IncomingMessageProcessorTests
     [Fact]
     public async Task Reaction_FromOther_PersistedAndNotifies()
     {
-        var (processor, handler, msgSvc, notifSvc) = CreateProcessorWithNotifications();
+        var (processor, handler, msgSvc, _, notifSvc) = CreateProcessor();
         processor.Start();
 
         var saved = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -291,15 +301,15 @@ public class IncomingMessageProcessorTests
         // The notification is raised on a separate async hop after the reaction is
         // persisted, so wait for it explicitly instead of relying on ordering.
         var notified = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        notifSvc.NotificationAdded += () => notified.TrySetResult();
+        notifSvc.NotificationAdded += _ => notified.TrySetResult();
 
         handler.HandleEvent(SocketEvents.NewMessage,
             ReactionJson("react-1", "p:0/msg-parent", "love", isFromMe: false), "Test");
 
-        await Task.WhenAny(saved.Task, Task.Delay(3000));
+        await Task.WhenAny(saved.Task, Task.Delay(5000));
         Assert.True(saved.Task.IsCompleted, "Reaction was not persisted");
 
-        await Task.WhenAny(notified.Task, Task.Delay(3000));
+        await Task.WhenAny(notified.Task, Task.Delay(5000));
         Assert.True(notified.Task.IsCompleted, "Notification was not raised");
 
         Assert.Single(msgSvc.SavedReactions);
@@ -318,7 +328,7 @@ public class IncomingMessageProcessorTests
     public async Task ChatUpdated_PersistsTheChatFromThePayload()
     {
         // The four group events used to reach view models only, so nothing wrote them to the cache.
-        var (processor, handler, _, chatsSvc) = CreateProcessor();
+        var (processor, handler, _, chatsSvc, _) = CreateProcessor();
         processor.Start();
 
         var applied = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -334,7 +344,7 @@ public class IncomingMessageProcessorTests
 
         handler.HandleEvent(SocketEvents.GroupNameChange, json, "Test");
 
-        await Task.WhenAny(applied.Task, Task.Delay(3000));
+        await Task.WhenAny(applied.Task, Task.Delay(5000));
         Assert.True(applied.Task.IsCompleted, "ApplyChatUpdateAsync was never called");
 
         var chat = Assert.Single(chatsSvc.AppliedChatUpdates);
@@ -342,48 +352,26 @@ public class IncomingMessageProcessorTests
         Assert.Equal("Renamed", chat.DisplayName);
     }
 
-    [Fact]
-    public async Task Reaction_FromMe_PersistedButNotNotified()
+    [Theory]
+    [InlineData("react-mine", "like", true)]          // our own reaction
+    [InlineData("react-removal", "-love", false)]     // someone else taking theirs back
+    public async Task Reaction_FromMeOrRemoval_PersistedButNotNotified(string guid, string type, bool isFromMe)
     {
-        var (processor, handler, msgSvc, notifSvc) = CreateProcessorWithNotifications();
+        var (processor, handler, msgSvc, _, notifSvc) = CreateProcessor();
         processor.Start();
 
-        var saved = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        msgSvc.ReactionSaved += () => saved.TrySetResult();
-
         handler.HandleEvent(SocketEvents.NewMessage,
-            ReactionJson("react-mine", "msg-parent", "like", isFromMe: true), "Test");
-
-        await Task.WhenAny(saved.Task, Task.Delay(3000));
-        Assert.True(saved.Task.IsCompleted);
+            ReactionJson(guid, "msg-parent", type, isFromMe), "Test");
+        await DrainAsync(handler, notifSvc);
 
         Assert.Single(msgSvc.SavedReactions);
-        Assert.Empty(notifSvc.Notifications);
-    }
-
-    [Fact]
-    public async Task ReactionRemoval_PersistedButNotNotified()
-    {
-        var (processor, handler, msgSvc, notifSvc) = CreateProcessorWithNotifications();
-        processor.Start();
-
-        var saved = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
-        msgSvc.ReactionSaved += () => saved.TrySetResult();
-
-        handler.HandleEvent(SocketEvents.NewMessage,
-            ReactionJson("react-removal", "msg-parent", "-love", isFromMe: false), "Test");
-
-        await Task.WhenAny(saved.Task, Task.Delay(3000));
-        Assert.True(saved.Task.IsCompleted);
-
-        Assert.Single(msgSvc.SavedReactions);
-        Assert.Empty(notifSvc.Notifications);
+        Assert.Equal(SentinelGuid, Assert.Single(notifSvc.Notifications).MessageGuid);
     }
 
     [Fact]
     public async Task UpdatedMessage_AnnouncesPersistForOwningChat()
     {
-        var (processor, handler, msgSvc, chatsSvc) = CreateProcessor();
+        var (processor, handler, msgSvc, chatsSvc, _) = CreateProcessor();
         msgSvc.UpdatedMessageChatGuid = "iMessage;-;+11234567890";
         processor.Start();
 
@@ -412,7 +400,7 @@ public class IncomingMessageProcessorTests
         }
         """), "Test");
 
-        await Task.WhenAny(persisted.Task, Task.Delay(3000));
+        await Task.WhenAny(persisted.Task, Task.Delay(5000));
         Assert.True(persisted.Task.IsCompleted, "MessagesPersisted was not raised for an update");
         Assert.Equal("iMessage;-;+11234567890", Assert.Single(chatsSvc.PersistedNotifications));
     }
@@ -420,7 +408,7 @@ public class IncomingMessageProcessorTests
     [Fact]
     public async Task FailedEvent_IsLoggedAndQueueKeepsDraining()
     {
-        var (processor, handler, msgSvc, _) = CreateProcessor();
+        var (processor, handler, msgSvc, _, _) = CreateProcessor();
         msgSvc.ThrowOnNextSave = true;
 
         // Capture live rather than reading AppLog.Entries: that ring buffer is shared with every
@@ -566,11 +554,11 @@ internal class RecordingMessagesService : IMessagesService
 internal class RecordingNotificationService : INotificationService
 {
     public List<NewMessageNotification> Notifications { get; } = [];
-    public event Action? NotificationAdded;
+    public event Action<NewMessageNotification>? NotificationAdded;
     public void HandleNewMessage(NewMessageNotification notification)
     {
         Notifications.Add(notification);
-        NotificationAdded?.Invoke();
+        NotificationAdded?.Invoke(notification);
     }
     public void ClearNotificationsForChat(string chatGuid) { }
     public void ClearAllNotifications() { }

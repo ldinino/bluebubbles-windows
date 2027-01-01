@@ -66,7 +66,7 @@ public class OutgoingMessageServiceTests
 
         svc.EnqueueText("chat;+11234567890", "Hello");
 
-        await WaitForEvents(events, 2, timeout: 3000);
+        await WaitForEvents(events, 2, timeout: 5000);
 
         Assert.Equal(OutgoingMessageState.Sending, events[0].State);
         Assert.Equal(OutgoingMessageState.Sent, events[1].State);
@@ -86,7 +86,7 @@ public class OutgoingMessageServiceTests
 
         svc.EnqueueText("chat;+11234567890", "Hello");
 
-        await WaitForEvents(events, 2, timeout: 3000);
+        await WaitForEvents(events, 2, timeout: 5000);
 
         Assert.Equal(OutgoingMessageState.Sending, events[0].State);
         Assert.Equal(OutgoingMessageState.Failed, events[1].State);
@@ -104,7 +104,7 @@ public class OutgoingMessageServiceTests
 
         svc.EnqueueText("chat;+11234567890", "Hello");
 
-        await WaitForEvents(events, 2, timeout: 3000);
+        await WaitForEvents(events, 2, timeout: 5000);
 
         Assert.Equal(OutgoingMessageState.Failed, events[1].State);
         Assert.Contains("Network error", events[1].ErrorMessage);
@@ -128,10 +128,15 @@ public class OutgoingMessageServiceTests
 
         var tempGuid = svc.EnqueueText("chat;+11234567890", "Hello");
 
-        await Task.Delay(200);
-        svc.CancelPending(tempGuid);
+        // CancelPending does nothing until the queue has started this message's delay, and nothing
+        // announces that, so keep asking until it takes.
+        var deadline = Environment.TickCount64 + 5000;
+        while (!cancelledTcs.Task.IsCompleted && Environment.TickCount64 < deadline)
+        {
+            svc.CancelPending(tempGuid);
+            await Task.WhenAny(cancelledTcs.Task, Task.Delay(20));
+        }
 
-        var completed = await Task.WhenAny(cancelledTcs.Task, Task.Delay(5000));
         Assert.True(cancelledTcs.Task.IsCompleted,
             "Cancelled event was not received within timeout");
     }
