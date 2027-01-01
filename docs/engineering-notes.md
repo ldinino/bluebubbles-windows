@@ -32,6 +32,11 @@ live-server or installed-app behavior. Wire behavior is in [PROTOCOL.md](PROTOCO
 ## Build and tooling
 
 - Incremental XAML builds keep stale `.xbf`; only a full clean build is evidence for UI work.
+- Debug builds are framework-dependent and use the installed Windows App Runtime (2.7.2 or
+  later); `publish.ps1` output is self-contained.
+- Inno Setup copies over an old install and deletes nothing: a file dropped from the payload
+  stays unless `[InstallDelete]` lists it. The in-app updater passes no arguments, so its wizard
+  shows.
 - Deleting only `BlueBubbles.Core/obj` breaks the next app build with CS1705 (EF Core asset
   mismatch). Clean everything through `build-and-run.ps1`.
 - `build-and-run.ps1` ends in `dotnet run`: killing the app makes the script exit 1, and it can
@@ -93,8 +98,8 @@ live-server or installed-app behavior. Wire behavior is in [PROTOCOL.md](PROTOCO
 - **2026-06-08, MSIX removed.** MSIX signing had broken toast activation. Removing
   `EnableMsixTooling` along with it made the installed app crash on launch (`0xc000027b`). It was
   restored, and `release.yml` now fails if `BlueBubbles.Windows.pri` is missing. The original
-  verification built and published but never launched. The vendored Insights DLL is explained in
-  [Runtime/README.md](../BlueBubbles.Windows/Runtime/README.md).
+  verification built and published but never launched. A vendored Insights DLL, no longer
+  needed, was removed in CHORE-3.
 - **2026-08-11, no app-side OTP button** (maintainer). The objection is permanent ownership, not
   detector quality.
 - **2026-08-23, no rewrite.** An architecture audit (at `34f439f`) found specific, measurable

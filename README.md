@@ -79,7 +79,8 @@ Found a vulnerability? Please **don't** post details in public.
 
 Requires the **.NET SDK version pinned in [`global.json`](global.json)** (the app targets .NET 10)
 and the **Windows App SDK** components (Visual Studio with the WinUI / Windows App SDK workload,
-or the matching `dotnet` workloads).
+or the matching `dotnet` workloads). A debug build runs on the installed **Windows App Runtime**
+(2.7.2 or later); published builds bundle it.
 
 ```powershell
 # from the repo root

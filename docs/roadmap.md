@@ -13,10 +13,8 @@ TEST-1, `UX1` UX-1, `S1` STRETCH-1, `SEC2` SEC-2, and `U1` is the in-app updater
 
 As of 2027-01-01. In a new Head Engineer chat, say "pick up from the roadmap".
 
-1. CHORE-3: PR 23 audited at `2009b06` on 2027-01-01: merge after the installer removes the
-   files an upgrade from 0.25.0 leaves behind. It is release-affecting, so it then needs the
-   maintainer's OK. Then one dry run and one test pass (maintainer: test once, after CHORE-3),
-   and release 0.25.1 (SEC-2).
+1. SEC-2: SEC-3 and CHORE-3 are merged (`a1c7596`). The maintainer tests the installer from dry
+   run 53155241369 (same code as `main`; expires 2027-01-08). If it passes, release 0.25.1.
 2. Work down phase 1.
 
 Private SEC-3 notes are on the maintainer's machine, not in the repo, under
@@ -31,7 +29,7 @@ Latest release: **0.25.0** (`v0.25.0`, 2026-08-29). `main` is at 0.25.1, unrelea
 
 | Next releases | Contents |
 |---|---|
-| 0.25.1 | Phase 1 security update: .NET 10 (merged), security fixes (merged), toolchain update |
+| 0.25.1 | Phase 1 security update: .NET 10, security fixes and toolchain update (all merged) |
 | 0.30.0 | Phases 2 and 3 (requested as "0.3"; 0.3.0 would sort below 0.25.1, so agreed as 0.30.0) |
 
 ## Phase 0: branch pruning
@@ -42,24 +40,28 @@ Latest release: **0.25.0** (`v0.25.0`, 2026-08-29). `main` is at 0.25.1, unrelea
 
 ## Phase 1: security update (0.25.1) and project hygiene
 
-In working order. Only SEC-3, CHORE-3 and SEC-2 gate 0.25.1.
+In working order. Only SEC-2 is left before 0.25.1.
 
 1. **SEC-3** Done 2026-12-31 (PR 22). Security review fixes: 758/758 Debug and Release, clean
    build, and in-app checks on invented data. Routine patching: public text stays brief and
    findings stay out of the repo.
-2. **CHORE-3** Toolchain update: Windows App SDK 2.0.1 -> 2.7.x (support requires the latest
-   patch), CommunityToolkit.WinUI 8.3, Windows SDK BuildTools and release pipeline hardening.
-   Since 2.6.4 the runtime tolerates a missing Insights resource DLL (publish still does not
-   include it), so the vendored copy goes, which may unblock STRETCH-1. Needs a toast-click
-   check.
-3. **SEC-2** Release 0.25.1 after SEC-3 and CHORE-3 (maintainer, 2026-12-31: the hardening and the
-   toolchain update ship together). Until then 0.25.0 installs stay on unsupported .NET 8 and
-   System.Text.Json 10.0.8 (two high advisories). Before releasing: fresh dry run (its artifact
-   lasts 7 days), install that Setup.exe over 0.25.0, check settings, pins, mutes and toast click,
-   reply and reaction. Record the updater's first real run (the 0.24.0 -> 0.25.0 hop has no
-   recorded result). Still unchecked by a person from SEC-3: Google sign-in with a real account;
-   clicking a link card and a text link; opening a video, audio file, PDF and an image from a
-   thread; completing a save; the local connection at home.
+2. **CHORE-3** Done 2027-01-01 (PR 23). Windows App SDK 2.7.2, CommunityToolkit.WinUI 8.3, SDK
+   BuildTools, vendored Insights DLL removed (upgrades delete it) and release workflow hardening.
+   Clean build, 758/758, dry run, launches and a simulated toast activation. A real toast click
+   and the installer upgrade are checked under SEC-2. The `publish_release=true` job has never
+   run.
+3. **SEC-2** Release 0.25.1 (maintainer, 2026-12-31: the hardening and the toolchain update ship
+   together). Until then 0.25.0 installs stay on unsupported .NET 8 and System.Text.Json 10.0.8
+   (two high advisories). Before releasing, install the dry-run Setup.exe over 0.25.0 and check:
+   - upgrade: settings, pins and mutes survive, and
+     `Microsoft.WindowsAppRuntime.Insights.Resource.dll` and `mscordaccore_amd64_amd64_8.0.*.dll`
+     are gone from the install folder;
+   - toasts: click with the app running and closed, reply and react;
+   - tray, taskbar badge, and light, dark and high contrast;
+   - Google sign-in with a real account, a link card and a text link, opening a video, audio
+     file, PDF and an image from a thread, completing a save, and the local connection at home.
+
+   Record the updater's first real run (the 0.24.0 -> 0.25.0 hop has no recorded result).
 4. **TEST-2** Evaluate the tests and condense what we don't need.
 5. **CHORE-6** Remove Claude Code remnants.
 6. **CHORE-7** Check the dev machine's installed dependencies; uninstall what the project doesn't
@@ -67,7 +69,9 @@ In working order. Only SEC-3, CHORE-3 and SEC-2 gate 0.25.1.
 7. **CHORE-8** Clone and build on any machine: drop unneeded local files (`.TRASH/`), commit what
    is needed, document the dependency shortlist.
 8. **CHORE-9** Review the build, build-and-run and publish scripts with the updated toolchain:
-   clear, portable, consistent, secure, one-click, and documented where not one-click.
+   clear, portable, consistent, secure, one-click, and documented where not one-click. Also stop
+   upgrades keeping files a newer payload dropped: the versioned `mscordaccore` DLL stays behind
+   at each .NET patch.
 9. **REFACTOR-4** Organize folders (source, tests, core, debug builds) and update scripts,
    dependencies and docs. Move short IDs in code, script and workflow comments to the new form.
 10. **DOC-1** One build and install document, replacing INSTALL.md.
@@ -124,8 +128,8 @@ In working order. Only SEC-3, CHORE-3 and SEC-2 gate 0.25.1.
 - **CHORE-10** Reference only the Windows App SDK component packages the app uses. The 2.7.2
   metapackage adds AI and Search binaries the app does not call (installer about 4 MB larger in a
   local build).
-- **STRETCH-1** ARM64: re-vendor `Microsoft.WindowsAppRuntime.Insights.Resource.dll` per RID and
-  validate the installed build on real ARM hardware. `publish.ps1` blocks ARM64 until then.
+- **STRETCH-1** ARM64: validate the installed build on real ARM hardware. `publish.ps1` blocks
+  ARM64 until then.
 
 Follow-ups on closed work:
 

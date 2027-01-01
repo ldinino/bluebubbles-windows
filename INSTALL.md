@@ -31,8 +31,7 @@ can also check from inside the app under **Settings → About**.
 .\publish.ps1                  # x64 (the only supported target)
 ```
 
-> arm64 publishing is intentionally blocked: the vendored `Insights.Resource.dll` is x64-only,
-> so an arm64 build would ship with silently broken toast activation (see
+> arm64 publishing is intentionally blocked: it has never been validated on ARM hardware (see
 > [roadmap item STRETCH-1](docs/roadmap.md)).
 
 This publishes the app unpackaged + self-contained and wraps it with **Inno Setup** into
