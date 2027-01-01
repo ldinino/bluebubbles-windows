@@ -15,7 +15,6 @@ namespace BlueBubbles.Windows.Views;
 
 public sealed partial class FullscreenMediaPage : Page
 {
-    private AttachmentViewModel? _attachment;
     private string? _localPath;
     private MediaPlayer? _player;
     private bool _fellBackToExternal;
@@ -30,7 +29,6 @@ public sealed partial class FullscreenMediaPage : Page
         base.OnNavigatedTo(e);
         if (e.Parameter is not AttachmentViewModel vm) return;
 
-        _attachment = vm;
         FileNameText.Text = vm.DisplayName;
 
         // May be opened straight from the media gallery before it's cached.
@@ -163,7 +161,8 @@ public sealed partial class FullscreenMediaPage : Page
 
         var ext = Path.GetExtension(_localPath);
         picker.SuggestedStartLocation = PickerLocationId.PicturesLibrary;
-        picker.SuggestedFileName = _attachment?.DisplayName ?? "image";
+        // The cached file's name is one Windows accepts; the sender's name may not be.
+        picker.SuggestedFileName = Path.GetFileName(_localPath);
         picker.FileTypeChoices.Add("File", [string.IsNullOrEmpty(ext) ? ".png" : ext]);
 
         var file = await picker.PickSaveFileAsync();
