@@ -1,4 +1,5 @@
 using BlueBubbles.Core.Configuration;
+using BlueBubbles.Core.Services;
 using BlueBubbles.Core.Utils;
 using BlueBubbles.Windows.ViewModels;
 using Microsoft.Extensions.DependencyInjection;
@@ -430,7 +431,12 @@ public sealed partial class ChatBubble : UserControl
             var link = new Hyperlink { UnderlineStyle = UnderlineStyle.Single };
             if (linkBrush is not null) link.Foreground = linkBrush;
             link.Inlines.Add(new Run { Text = token.Text });
-            if (Uri.TryCreate(token.Url, UriKind.Absolute, out var uri)) link.NavigateUri = uri;
+            if (Uri.TryCreate(token.Url, UriKind.Absolute, out var uri))
+            {
+                // Windows rejects some URIs that System.Uri accepts; such a link stays inactive.
+                try { link.NavigateUri = uri; }
+                catch (Exception ex) { AppLog.Debug(LogCategory.Ui, $"A link was left inactive: {ex.GetType().Name}"); }
+            }
             MessageText.Inlines.Add(link);
 
             pos = token.Start + token.Length;
