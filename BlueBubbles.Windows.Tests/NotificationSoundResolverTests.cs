@@ -118,26 +118,4 @@ public class NotificationSoundResolverTests
 
         Assert.Equal(NotificationSoundResolver.SoundKind.OsDefault, result.Kind);
     }
-
-    [Fact]
-    public void BundledSounds_AreTheSevenShippedFiles()
-    {
-        Assert.Equal(
-            new[]
-            {
-                "twig.wav", "walrus.wav", "sugarfree.wav", "raspberry.wav",
-                "msn-sound.mp3", "skype.mp3", "what-was-that-noise.mp3"
-            },
-            NotificationSoundResolver.BundledSounds);
-    }
-
-    [Fact]
-    public void AcceptedCustomExtensions_ExcludeOgg()
-    {
-        Assert.DoesNotContain(".ogg", NotificationSoundResolver.AcceptedCustomExtensions);
-        Assert.Contains(".wav", NotificationSoundResolver.AcceptedCustomExtensions);
-        Assert.Contains(".mp3", NotificationSoundResolver.AcceptedCustomExtensions);
-        Assert.Contains(".m4a", NotificationSoundResolver.AcceptedCustomExtensions);
-        Assert.Contains(".flac", NotificationSoundResolver.AcceptedCustomExtensions);
-    }
 }

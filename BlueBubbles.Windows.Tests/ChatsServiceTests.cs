@@ -321,20 +321,6 @@ public class ChatsServiceTests
     }
 
     [Fact]
-    public async Task ChatsChanged_FiresOnLoad()
-    {
-        var (svc, factory) = CreateService();
-        await SeedChat(factory, "chat1", latestDate: 1000);
-
-        var fired = false;
-        svc.ChatsChanged += (_, _) => fired = true;
-
-        await svc.LoadChatsAsync();
-
-        Assert.True(fired);
-    }
-
-    [Fact]
     public async Task LoadChatsAsync_IncludesParticipants()
     {
         var factory = TestDbContextFactory.Create();

@@ -73,12 +73,6 @@ public class TransportAbstractionTests
     [Theory]
     [InlineData(TypingState.Started, "started-typing")]
     [InlineData(TypingState.Stopped, "stopped-typing")]
-    public void TypingIndicator_MapsStateToWireEventName(TypingState state, string expected)
-        => Assert.Equal(expected, TypingIndicatorService.EventNameFor(state));
-
-    [Theory]
-    [InlineData(TypingState.Started, "started-typing")]
-    [InlineData(TypingState.Stopped, "stopped-typing")]
     public async Task TypingIndicator_SendsEventNameAndChatGuid(TypingState state, string expected)
     {
         var socket = new RecordingSocketService();

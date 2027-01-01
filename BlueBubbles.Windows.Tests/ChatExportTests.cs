@@ -73,7 +73,7 @@ public class ChatExportTests
     // ---------- tapbacks ----------
 
     [Fact]
-    public void Tapback_IsNotItsOwnMessageRecord()
+    public void Tapback_IsFoldedOntoItsParent_NotExportedAsItsOwnMessage()
     {
         var alice = Handle("+15550001111");
         var export = BuildExport([
@@ -84,17 +84,6 @@ public class ChatExportTests
 
         Assert.Single(export.Messages);
         Assert.Equal("parent", export.Messages[0].Guid);
-    }
-
-    [Fact]
-    public void Tapback_DoesNotAppearAsItsOwnTranscriptLine()
-    {
-        var alice = Handle("+15550001111");
-        var export = BuildExport([
-            Msg("parent", "Dinner at 7?", handle: alice, rowId: 1),
-            Msg("tap", "Liked \u201CDinner at 7?\u201D", isFromMe: true, date: T0 + 1000,
-                associatedGuid: "parent", associatedType: "love", rowId: 2),
-        ]);
 
         var transcript = Transcript(export);
 

@@ -496,17 +496,6 @@ public class VCardParserTests
     }
 
     [Fact]
-    public void Parse_ExtractsStructuredName()
-    {
-        var vcf = "BEGIN:VCARD\r\nVERSION:3.0\r\nN:Smith;Jane;;;\r\nTEL:5551234567\r\nEND:VCARD";
-        var contacts = VCardParser.Parse(vcf);
-
-        Assert.Single(contacts);
-        Assert.Equal("Smith", contacts[0].FamilyName);
-        Assert.Equal("Jane", contacts[0].GivenName);
-    }
-
-    [Fact]
     public void Parse_FallsBackToStructuredName_WhenNoFN()
     {
         var vcf = "BEGIN:VCARD\r\nVERSION:3.0\r\nN:Doe;John;;;\r\nTEL:5550001111\r\nEND:VCARD";

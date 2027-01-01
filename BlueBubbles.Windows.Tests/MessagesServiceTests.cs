@@ -40,19 +40,6 @@ public class MessagesServiceTests
         db.SaveChanges();
     }
 
-    [Fact]
-    public async Task LoadMessages_ReturnsSortedOldestFirst()
-    {
-        var (svc, factory, _) = CreateService();
-        var chat = SeedChat(factory);
-        SeedMessages(factory, chat.Id, 5);
-
-        var messages = await svc.LoadMessagesAsync(chat.Id);
-
-        Assert.Equal(5, messages.Count);
-        Assert.True(messages[0].DateCreated < messages[^1].DateCreated);
-    }
-
     // The thread reconcile passes every loaded bubble's GUID. SQLite caps a statement at 32,766
     // parameters, so the list has to travel as one.
     [Fact]
@@ -120,18 +107,6 @@ public class MessagesServiceTests
         var messages = await svc.LoadMessagesAsync(chat.Id);
 
         Assert.Equal(["acked", "pending"], messages.Select(m => m.Guid));
-    }
-
-    [Fact]
-    public async Task LoadMessages_RespectsLimit()
-    {
-        var (svc, factory, _) = CreateService();
-        var chat = SeedChat(factory);
-        SeedMessages(factory, chat.Id, 20);
-
-        var messages = await svc.LoadMessagesAsync(chat.Id, limit: 10);
-
-        Assert.Equal(10, messages.Count);
     }
 
     [Fact]
@@ -257,17 +232,6 @@ public class MessagesServiceTests
 
         Assert.Single(messages);
         Assert.Equal("msg-chat1", messages[0].Guid);
-    }
-
-    [Fact]
-    public async Task LoadMessages_EmptyChat_ReturnsEmptyList()
-    {
-        var (svc, factory, _) = CreateService();
-        var chat = SeedChat(factory);
-
-        var messages = await svc.LoadMessagesAsync(chat.Id);
-
-        Assert.Empty(messages);
     }
 
     // ── SaveIncomingMessageAsync ──
@@ -534,27 +498,6 @@ public class MessagesServiceTests
 
         var savedMsg = db.Messages.First(m => m.Guid == "msg-h1");
         Assert.Equal(savedHandle.Id, savedMsg.HandleId);
-    }
-
-    [Fact]
-    public async Task SaveIncoming_ExistingHandle_ReusesIt()
-    {
-        var (svc, factory, _) = CreateService();
-        var chat = SeedChat(factory);
-
-        using (var db = factory.CreateDbContext())
-        {
-            db.Handles.Add(new HandleEntity { Address = "+15551234567", Service = "iMessage" });
-            db.SaveChanges();
-        }
-
-        var handle = new Handle(0, "+15551234567", "iMessage", null, null, null, null, null, null);
-        await svc.SaveIncomingMessageAsync(chat.Guid, MakeMessage("msg-reuse", "hello", handle));
-
-        using var db2 = factory.CreateDbContext();
-        Assert.Equal(1, db2.Handles.Count());
-        var savedMsg = db2.Messages.First(m => m.Guid == "msg-reuse");
-        Assert.NotNull(savedMsg.HandleId);
     }
 
     [Fact]

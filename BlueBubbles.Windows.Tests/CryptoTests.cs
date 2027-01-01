@@ -4,44 +4,14 @@ namespace BlueBubbles.Windows.Tests;
 
 public class CryptoUtilsTests
 {
-    [Fact]
-    public void EncryptDecrypt_RoundTrip_ReturnsOriginal()
+    public static TheoryData<string> PlainTexts =>
+        ["Hello, BlueBubbles!", "", "Hello 🌎 世界 مرحبا", new string('A', 10_000)];
+
+    [Theory]
+    [MemberData(nameof(PlainTexts))]
+    public void EncryptDecrypt_RoundTrip_ReturnsOriginal(string plainText)
     {
-        var plainText = "Hello, BlueBubbles!";
         var passphrase = "test-password-123";
-
-        var encrypted = CryptoUtils.EncryptAESCryptoJS(plainText, passphrase);
-        var decrypted = CryptoUtils.DecryptAESCryptoJS(encrypted, passphrase);
-
-        Assert.Equal(plainText, decrypted);
-    }
-
-    [Fact]
-    public void EncryptDecrypt_EmptyString_RoundTrips()
-    {
-        var encrypted = CryptoUtils.EncryptAESCryptoJS("", "pass");
-        var decrypted = CryptoUtils.DecryptAESCryptoJS(encrypted, "pass");
-
-        Assert.Equal("", decrypted);
-    }
-
-    [Fact]
-    public void EncryptDecrypt_JsonPayload_RoundTrips()
-    {
-        var json = """{"status":200,"message":"pong","data":{"os_version":"14.0"}}""";
-        var passphrase = "my-server-password";
-
-        var encrypted = CryptoUtils.EncryptAESCryptoJS(json, passphrase);
-        var decrypted = CryptoUtils.DecryptAESCryptoJS(encrypted, passphrase);
-
-        Assert.Equal(json, decrypted);
-    }
-
-    [Fact]
-    public void EncryptDecrypt_UnicodeContent_RoundTrips()
-    {
-        var plainText = "Hello 🌎 世界 مرحبا";
-        var passphrase = "password";
 
         var encrypted = CryptoUtils.EncryptAESCryptoJS(plainText, passphrase);
         var decrypted = CryptoUtils.DecryptAESCryptoJS(encrypted, passphrase);
@@ -88,35 +58,14 @@ public class CryptoUtilsTests
     [Fact]
     public void Decrypt_WrongPassword_Throws()
     {
-        var encrypted = CryptoUtils.EncryptAESCryptoJS("secret data", "correct-password");
+        // A fixed ciphertext, so the outcome cannot vary. With a random salt about 1 wrong key in 256
+        // leaves valid PKCS7 padding and returns noise instead of throwing. Made independently with:
+        // openssl enc -aes-256-cbc -md md5 -base64 -pass pass:invented-correct-password
+        const string encrypted = "U2FsdGVkX1+r+/TkpOwVW2PTTX8dxcaGtI66LnrJV3c0x//tMeq36+EvDjFnurdj";
 
+        Assert.Equal("invented secret message",
+            CryptoUtils.DecryptAESCryptoJS(encrypted, "invented-correct-password"));
         Assert.ThrowsAny<Exception>(() =>
-            CryptoUtils.DecryptAESCryptoJS(encrypted, "wrong-password"));
-    }
-
-    [Fact]
-    public void EncryptDecrypt_DifferentPassphrases_ProduceDifferentCiphertext()
-    {
-        var plainText = "same content";
-        var a = CryptoUtils.EncryptAESCryptoJS(plainText, "password-A");
-        var b = CryptoUtils.EncryptAESCryptoJS(plainText, "password-B");
-
-        // Different passphrases produce different ciphertext (even ignoring salt differences)
-        Assert.NotEqual(a, b);
-        // But each decrypts with its own passphrase
-        Assert.Equal(plainText, CryptoUtils.DecryptAESCryptoJS(a, "password-A"));
-        Assert.Equal(plainText, CryptoUtils.DecryptAESCryptoJS(b, "password-B"));
-    }
-
-    [Fact]
-    public void EncryptDecrypt_LargePayload_RoundTrips()
-    {
-        var plainText = new string('A', 10_000);
-        var passphrase = "test-pass";
-
-        var encrypted = CryptoUtils.EncryptAESCryptoJS(plainText, passphrase);
-        var decrypted = CryptoUtils.DecryptAESCryptoJS(encrypted, passphrase);
-
-        Assert.Equal(plainText, decrypted);
+            CryptoUtils.DecryptAESCryptoJS(encrypted, "invented-wrong-password"));
     }
 }

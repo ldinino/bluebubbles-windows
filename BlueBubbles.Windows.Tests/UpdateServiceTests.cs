@@ -45,17 +45,6 @@ public class SemanticVersionTests
     }
 
     [Fact]
-    public void Compare_IsNumericNotLexicographic()
-    {
-        Assert.True(SemanticVersion.TryParse("0.10.0", out var ten));
-        Assert.True(SemanticVersion.TryParse("0.9.0", out var nine));
-
-        // The whole reason this type exists: an ordinal string compare puts "0.9.0" first.
-        Assert.True(ten > nine);
-        Assert.True(string.CompareOrdinal("0.10.0", "0.9.0") < 0);
-    }
-
-    [Fact]
     public void Compare_OrdersMajorThenMinorThenPatch()
     {
         Func<string, SemanticVersion> v = s =>

@@ -4,17 +4,12 @@ namespace BlueBubbles.Windows.Tests;
 
 public class AddressHelperTests
 {
-    [Fact]
-    public void Null_ReturnsNull()
-        => Assert.Null(AddressHelpers.SanitizeServerAddress(null));
-
-    [Fact]
-    public void Empty_ReturnsNull()
-        => Assert.Null(AddressHelpers.SanitizeServerAddress(""));
-
-    [Fact]
-    public void Whitespace_ReturnsNull()
-        => Assert.Null(AddressHelpers.SanitizeServerAddress("   "));
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void NullOrBlank_ReturnsNull(string? input)
+        => Assert.Null(AddressHelpers.SanitizeServerAddress(input));
 
     [Theory]
     [InlineData("http://192.168.1.100:1234", "http://192.168.1.100:1234")]
