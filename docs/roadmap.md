@@ -48,8 +48,9 @@ In working order. Only SEC-3, CHORE-3 and SEC-2 gate 0.25.1.
    findings stay out of the repo.
 2. **CHORE-3** Toolchain update: Windows App SDK 2.0.1 -> 2.7.x (support requires the latest
    patch), CommunityToolkit.WinUI 8.3, Windows SDK BuildTools and release pipeline hardening.
-   2.6.4 fixes the missing Insights resource DLL, so the vendored copy should go, which may
-   unblock STRETCH-1. Needs a toast-click check.
+   Since 2.6.4 the runtime tolerates a missing Insights resource DLL (publish still does not
+   include it), so the vendored copy goes, which may unblock STRETCH-1. Needs a toast-click
+   check.
 3. **SEC-2** Release 0.25.1 after SEC-3 and CHORE-3 (maintainer, 2026-12-31: the hardening and the
    toolchain update ship together). Until then 0.25.0 installs stay on unsupported .NET 8 and
    System.Text.Json 10.0.8 (two high advisories). Before releasing: fresh dry run (its artifact
@@ -119,6 +120,9 @@ In working order. Only SEC-3, CHORE-3 and SEC-2 gate 0.25.1.
 - **CHORE-2** Decide which internal and agent docs to polish for public readers.
 - **CHORE-4** Upgrades with no known advisory: SocketIOClient 4.x (wire behavior), xunit v3 (2.x
   is deprecated), Inno Setup 6.7.4 (not yet in winget or Chocolatey) and 7.x.
+- **CHORE-10** Reference only the Windows App SDK component packages the app uses. The 2.7.2
+  metapackage adds AI and Search binaries the app does not call (installer about 4 MB larger in a
+  local build).
 - **STRETCH-1** ARM64: re-vendor `Microsoft.WindowsAppRuntime.Insights.Resource.dll` per RID and
   validate the installed build on real ARM hardware. `publish.ps1` blocks ARM64 until then.
 
