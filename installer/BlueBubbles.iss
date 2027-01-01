@@ -62,6 +62,11 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 [Tasks]
 Name: "desktopicon"; Description: "Create a &desktop shortcut"; GroupDescription: "Additional shortcuts:"
 
+; Upgrades copy over the old install, so delete what 0.25.0 shipped that this payload does not.
+[InstallDelete]
+Type: files; Name: "{app}\Microsoft.WindowsAppRuntime.Insights.Resource.dll"
+Type: files; Name: "{app}\mscordaccore_amd64_amd64_8.0.*.dll"
+
 [Files]
 Source: "{#MySourceDir}\*"; DestDir: "{app}"; Flags: recursesubdirs createallsubdirs ignoreversion
 
