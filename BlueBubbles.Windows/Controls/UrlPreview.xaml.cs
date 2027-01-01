@@ -112,9 +112,10 @@ public sealed partial class UrlPreview : UserControl
         SummaryText.Text = summary ?? string.Empty;
         SummaryText.Visibility = string.IsNullOrWhiteSpace(summary) ? Visibility.Collapsed : Visibility.Visible;
 
-        // The last line always names the destination, in every state.
+        // The last line always names the destination, in every state; a title that only repeats it
+        // is dropped instead.
         SiteText.Text = vm.Host;
-        SiteText.Visibility = string.Equals(vm.Host, vm.DisplayTitle, StringComparison.OrdinalIgnoreCase)
+        TitleText.Visibility = string.Equals(vm.Host, vm.DisplayTitle, StringComparison.OrdinalIgnoreCase)
             ? Visibility.Collapsed : Visibility.Visible;
 
         var loading = vm.State == UrlPreviewState.Loading;
