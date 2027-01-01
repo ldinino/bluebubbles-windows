@@ -8,9 +8,8 @@ name: Release (x64 installer)
 #   Real release (also creates a DRAFT GitHub Release with the installer attached):
 #     gh workflow run release.yml -f publish_release=true
 #
-# ARM64 is intentionally NOT built here: the vendored x64
-# Microsoft.WindowsAppRuntime.Insights.Resource.dll would ship next to an arm64 exe and
-# break toast activation, with no arm64 hardware to catch it. See docs/roadmap.md item S1.
+# ARM64 is intentionally NOT built here: it has never been validated on ARM64 hardware.
+# See docs/roadmap.md item STRETCH-1.
 
 on:
   workflow_dispatch:
@@ -21,11 +20,13 @@ on:
         default: false
 
 permissions:
-  contents: write   # needed to create the draft release / tag
+  contents: read
 
 jobs:
   build:
     runs-on: windows-latest
+    outputs:
+      version: ${{ steps.ver.outputs.version }}
     env:
       # NuGet audit codes that block a release: advisory data unavailable, high and critical.
       # Local builds keep them as warnings.
@@ -34,6 +35,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       # Installs the newest 10.x SDK at or above the global.json pin (rollForward latestMinor).
       # The SDK decides the runtime users get, and its major affects the publish output layout.
@@ -61,10 +64,26 @@ jobs:
         shell: pwsh
         run: dotnet test BlueBubbles.Windows.Tests/BlueBubbles.Windows.Tests.csproj -c Release
 
-      # publish.ps1 probes ${ProgramFiles(x86)}\Inno Setup 6\ISCC.exe; choco lands it there.
+      # Pinned, so a runner-image change cannot silently swap the installer compiler. publish.ps1
+      # probes ${ProgramFiles(x86)}\Inno Setup 6\ISCC.exe first, and choco lands it there. The exe
+      # carries no file version, so compile a stub (output off) and read what the compiler reports.
       - name: Install Inno Setup
         shell: pwsh
-        run: choco install innosetup -y --no-progress
+        env:
+          INNO_SETUP_VERSION: 6.7.1
+        run: |
+          choco install innosetup "--version=$env:INNO_SETUP_VERSION" -y --no-progress
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { Write-Error "ISCC.exe not found at $iscc"; exit 1 }
+          Set-Location $env:RUNNER_TEMP
+          $stub = "[Setup]`nAppName=probe`nAppVersion=1`nDefaultDirName={tmp}\probe"
+          $log = $stub | & $iscc /O- - | Out-String
+          if ($log -notmatch 'Compiler engine version: Inno Setup (\S+)') { Write-Error "ISCC reported no version:`n$log"; exit 1 }
+          $found = $Matches[1]
+          if ($found -ne $env:INNO_SETUP_VERSION) {
+            Write-Error "publish.ps1 would use Inno Setup $found; releases are pinned to $env:INNO_SETUP_VERSION."; exit 1
+          }
+          Write-Host "OK: Inno Setup $found"
 
       # Reuse the existing, proven script unchanged so local and CI builds are identical.
       - name: Publish + build installer (x64)
@@ -141,12 +160,13 @@ jobs:
           $rows | Set-Content -Path "dist/payload-manifest-x64.txt" -Encoding ascii
           Write-Host "Manifest: $($rows.Count) files"
 
-      # Always attach the installer to the workflow run so even a dry-run is testable.
-      # Non-fatal: this is a convenience copy, and the real release below attaches dist/*
-      # directly. Don't let a transient Actions artifact-storage-quota failure (which is
-      # account-wide and unrelated to this build) abort the run before the release is cut.
+      # Always attach the installer to the workflow run so even a dry run is testable. On a dry
+      # run it is only a convenience copy, so a transient artifact-storage-quota failure (account-
+      # wide, unrelated to this build) must not fail it. On a real release it is how the installer
+      # reaches the release job, so a failed upload fails the run. overwrite lets a re-run replace
+      # the copy an earlier attempt left behind.
       - name: Upload installer artifact
-        continue-on-error: true
+        continue-on-error: ${{ !inputs.publish_release }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: BlueBubbles-Setup-${{ steps.ver.outputs.version }}-x64
@@ -154,15 +174,30 @@ jobs:
             dist/BlueBubbles-Setup-*.exe
             dist/payload-manifest-x64.txt
           if-no-files-found: error
+          overwrite: true
 
-      # Only when explicitly requested: create a DRAFT release for the user to review.
+  # Only when explicitly requested: create a DRAFT release for the user to review. The one job
+  # with a write token, and it runs nothing from the repository.
+  release:
+    needs: build
+    if: ${{ inputs.publish_release }}
+    runs-on: windows-latest
+    permissions:
+      contents: write   # needed to create the draft release / tag
+
+    steps:
+      - name: Download installer artifact
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: BlueBubbles-Setup-${{ needs.build.outputs.version }}-x64
+          path: dist
+
       - name: Create draft GitHub Release
-        if: ${{ inputs.publish_release }}
         uses: softprops/action-gh-release@4b16ca36ffa01f3b44351ceb81325d21f48602d5 # v3.1.1
         with:
           draft: true
-          tag_name: v${{ steps.ver.outputs.version }}
-          name: BlueBubbles ${{ steps.ver.outputs.version }}
+          tag_name: v${{ needs.build.outputs.version }}
+          name: BlueBubbles ${{ needs.build.outputs.version }}
           files: |
             dist/BlueBubbles-Setup-*.exe
             dist/payload-manifest-x64.txt
