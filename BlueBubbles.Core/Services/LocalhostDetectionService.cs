@@ -66,10 +66,10 @@ public class LocalhostDetectionService : ILocalhostDetectionService
             string? found = null;
 
             if (_appSettings.UseLocalIpv6 && ipv6s.Count > 0)
-                found = await ProbeAddressesAsync(ipv6s, local, port, ct);
+                found = await ProbeAddressesAsync(ipv6s, local, port, generation, ct);
 
             if (found is null && ipv4s.Count > 0)
-                found = await ProbeAddressesAsync(ipv4s, local, port, ct);
+                found = await ProbeAddressesAsync(ipv4s, local, port, generation, ct);
 
             if (!TryApply(generation, found) || found is null)
                 return false;
@@ -106,14 +106,17 @@ public class LocalhostDetectionService : ILocalhostDetectionService
     }
 
     private async Task<string?> ProbeAddressesAsync(
-        List<string> ips, List<(IPAddress Address, int PrefixLength)> local, string port, CancellationToken ct)
+        List<string> ips, List<(IPAddress Address, int PrefixLength)> local, string port, int generation,
+        CancellationToken ct)
     {
         string[] schemes = ["https", "http"];
 
         foreach (var ip in ips)
         {
             // Only addresses on a network this PC is on are probed; otherwise the server URL is used.
+            // Link-local prefixes are the same on every network, so a match there proves nothing.
             if (!IPAddress.TryParse(ip, out var address)
+                || address.IsIPv6LinkLocal
                 || !local.Any(l => SameSubnet(address, l.Address, l.PrefixLength)))
                 continue;
 
@@ -122,6 +125,8 @@ public class LocalhostDetectionService : ILocalhostDetectionService
             foreach (var scheme in schemes)
             {
                 ct.ThrowIfCancellationRequested();
+                // Deactivate makes this probe stale: start nothing more.
+                if (generation != Volatile.Read(ref _generation)) return null;
 
                 var candidate = $"{scheme}://{host}:{port}";
 

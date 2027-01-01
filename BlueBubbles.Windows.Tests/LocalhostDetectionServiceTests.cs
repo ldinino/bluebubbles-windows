@@ -9,7 +9,7 @@ namespace BlueBubbles.Windows.Tests;
 public class LocalhostDetectionServiceTests
 {
     private static readonly string ServerInfoWithIps = """
-        {"status":200,"message":"OK","data":{"os_version":"14.0","server_version":"1.9.0","private_api":true,"helper_connected":true,"proxy_service":"ngrok","detected_icloud":null,"local_ipv4s":["192.168.1.50","192.168.1.51"],"local_ipv6s":["fe80::1"],"platform":"darwin"}}
+        {"status":200,"message":"OK","data":{"os_version":"14.0","server_version":"1.9.0","private_api":true,"helper_connected":true,"proxy_service":"ngrok","detected_icloud":null,"local_ipv4s":["192.168.1.50","192.168.1.51"],"local_ipv6s":["fd00::1"],"platform":"darwin"}}
         """;
 
     private static readonly string PingResponse = """{"status":200,"message":"pong"}""";
@@ -24,7 +24,7 @@ public class LocalhostDetectionServiceTests
         var settings = new AppSettings { LocalhostPort = "1234" };
         var api = new BlueBubblesApiService(new HttpClient(mock), config, settings);
         if (localSubnets.Length == 0)
-            localSubnets = [("192.168.1.10", 24), ("fe80::10", 64)];
+            localSubnets = [("192.168.1.10", 24), ("fd00::10", 64)];
         var service = new LocalhostDetectionService(api, settings,
             () => localSubnets.Select(s => (IPAddress.Parse(s.Address), s.PrefixLength)));
         return (service, settings, api);
@@ -144,7 +144,7 @@ public class LocalhostDetectionServiceTests
                 {
                     Content = new StringContent(ServerInfoWithIps)
                 });
-            if (url.Contains("[fe80::1]:1234"))
+            if (url.Contains("[fd00::1]:1234"))
                 return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
                 {
                     Content = new StringContent(PingResponse)
@@ -156,7 +156,7 @@ public class LocalhostDetectionServiceTests
         var result = await service.TryActivateAsync();
 
         Assert.True(result);
-        Assert.Contains("[fe80::1]:1234", service.ResolvedLocalUrl!);
+        Assert.Contains("[fd00::1]:1234", service.ResolvedLocalUrl!);
     }
 
     [Fact]
@@ -235,6 +235,26 @@ public class LocalhostDetectionServiceTests
     }
 
     [Fact]
+    public async Task Deactivate_DuringAPing_SendsNoFurtherPings()
+    {
+        LocalhostDetectionService? service = null;
+        var pings = 0;
+        var (created, settings, _) = CreateService(req =>
+        {
+            if (req.RequestUri!.ToString().Contains("server/info")) return Respond(ServerInfoWithIps);
+            pings++;
+            service!.Deactivate();
+            return Unavailable();
+        });
+        service = created;
+        settings.UseLocalIpv6 = true;
+
+        Assert.False(await service.TryActivateAsync());
+
+        Assert.Equal(1, pings);
+    }
+
+    [Fact]
     public async Task TryActivateAsync_AfterADrop_ProbesAgainEvenWhileAnOlderProbeRuns()
     {
         var pinging = new TaskCompletionSource();
@@ -282,7 +302,8 @@ public class LocalhostDetectionServiceTests
     [InlineData("10.1.16.5", 20, "10.1.32.9", false)]
     [InlineData("2001:db8:1::10", 64, "2001:db8:1::99", true)]
     [InlineData("2001:db8:1::10", 64, "2001:db8:2::99", false)]
-    [InlineData("192.168.1.10", 24, "fe80::1", false)]
+    [InlineData("192.168.1.10", 24, "fd00::1", false)]
+    [InlineData("fe80::10", 64, "fe80::1", false)]
     [InlineData("192.168.1.10", 0, "203.0.113.9", false)]
     [InlineData("192.168.1.10", 24, "host.example", false)]
     public async Task TryActivateAsync_ProbesOnlyAddressesOnALocalSubnet(
