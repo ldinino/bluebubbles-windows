@@ -79,8 +79,10 @@ that owns the committed transaction raises the event.
   ([server discovery](PROTOCOL.md#server-discovery)). The password is stored with DPAPI only.
 - Socket states are Disconnected, Connecting, Connected and Error, shown in an `InfoBar`. The
   client owns reconnection (the library's is off): backoff from 5 s doubling to 60 s, refreshing
-  the server URL from Firebase before each attempt, plus a 30 s heartbeat ping.
-- Optional "Use Local Connection" probes the server's reported LAN IPs and overrides the origin.
+  the server URL from Firebase before each attempt (never from `https` to a non-`https` URL),
+  plus a 30 s heartbeat ping.
+- Optional "Use Local Connection" probes the server's reported LAN IPs on this PC's subnets and
+  overrides the origin until the network changes.
 
 ## Sending
 
@@ -105,10 +107,14 @@ The last open chat is restored.
   thread (`ConversationMerger`, a client-only projection). Sends go to the most recent one.
 - **Thread:** virtualized and bottom-anchored with date separators. Bubbles group into tail runs;
   group chats show sender names. Tapbacks (pills and picker), reply quotes with jump, edit
-  ("Edited"), unsend placeholder, delete (server-side, confirmed), link preview cards (on demand
-  for bare links), inline images, video and audio playback, fullscreen viewer. Group and system
-  events are centred timeline lines, not bubbles. A photo with a caption is one message drawn as
-  two bubbles, attachment first, because the server strips the position marker.
+  ("Edited"), unsend placeholder, delete (server-side, confirmed), link preview cards (web links
+  only, always naming the destination host; on demand for bare links), inline images, video and
+  audio playback, fullscreen viewer. Group and system events are centred timeline lines, not
+  bubbles. A photo with a caption is one message drawn as two bubbles, attachment first, because
+  the server strips the position marker.
+- **Opening files:** downloads carry the internet-zone mark. Every open goes through
+  `ExternalFileOpener`, which shows risky types (`FileLaunchPolicy`) in their folder instead of
+  launching them.
 - **Composer:** multi-line, Enter to send (setting), Shift+Enter for a new line, photo and file
   staging, reply and edit bars, typing indicators, scheduled send (dashed pending bubbles; the
   server owns timing).

@@ -44,7 +44,10 @@ live-server or installed-app behavior. Wire behavior is in [PROTOCOL.md](PROTOCO
 - An edit to a file with unsaved editor changes can stay in the buffer; verify on disk.
 - To launch a build without touching real data, start it with `USERPROFILE` pointing at an empty
   folder that contains `AppData\Local` and `AppData\Roaming` (verified on .NET 10, 2026-12-31).
-  Toast registration still writes `HKCU\Software\Classes` keys for that exe path; remove them.
+  Toast registration still writes `HKCU\Software\Classes` keys for that exe path, and a
+  `PushNotifications\Backup` entry under `HKCU\...\CurrentVersion`; remove them.
+- UI Automation can drive the app from Windows PowerShell (list items support Invoke). The save
+  picker is hosted by `PickerHost.exe` and lists real folders: read only the controls you need.
 
 ## Platform facts (measured)
 
@@ -59,6 +62,8 @@ live-server or installed-app behavior. Wire behavior is in [PROTOCOL.md](PROTOCO
 - `Window.Activated` is unreliable for focus here: missed at launch and bypassed by Win32 tray
   show.
 - The WinRT clipboard works unpackaged (UI thread only).
+- `Windows.Foundation.Uri` refuses some values `System.Uri` accepts (the property set or call
+  throws `COMException`) and truncates at NUL (probed 2026-12-31).
 - Server-scheduled sends are a server queue, not Apple's "Send Later"; the client is CRUD only.
 - For unpackaged apps the single-instance key is hashed per exe path (WindowsAppSDK
   `ComputeAppId`), so a dev build runs beside the installed app and shares its data (source read,

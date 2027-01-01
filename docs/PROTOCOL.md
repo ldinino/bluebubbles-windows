@@ -26,7 +26,8 @@ can differ.
 ## Transport
 
 - Base URL `{origin}/api/v1`, where `origin` is the configured server URL or the LAN override.
-- Every request carries `?guid={server password}`.
+- Every request carries `?guid={server password}`, except the discovery reachability ping.
+- The automatic URL refresh never replaces an `https` server URL with a non-`https` one.
 - Envelope `{ "status", "message", "data" }`; errors add `"error": { "type", "error" }`.
 - Timeouts: the `ApiTimeout` setting (default 30 s), 12x that for downloads and multipart
   uploads, and 15 s for the socket connect.
@@ -133,15 +134,18 @@ Client to server: `started-typing` and `stopped-typing` `{ chatGuid }`, with ack
 
 ## Server discovery
 
-1. **Google OAuth** (implicit flow, `response_type=token`, in WebView2 or the system browser with
-   a loopback listener). Desktop client ID
+1. **Google OAuth** (implicit flow, `response_type=token`, in the system browser with a loopback
+   listener). Desktop client ID
    `500464701389-18rfq995s6dqo3e5d3n2e7i3ljr0uc9i.apps.googleusercontent.com` (from the official
    project), redirect `http://localhost:8641/oauth/callback`, scopes `cloudplatformprojects`,
-   `firebase` and `datastore`.
+   `firebase` and `datastore`. Each attempt sends a random `state`. The callback page clears the
+   URL fragment and POSTs the token and `state` to `/oauth/complete`, which accepts only a
+   matching `state`.
 2. **Projects:** `GET https://firebase.googleapis.com/v1beta1/projects` (bearer token).
 3. **Server URL per project:** Realtime Database `config/serverUrl.json` first, else Firestore
    `projects/{id}/databases/(default)/documents/server/config` (`fields.serverUrl.stringValue`).
-4. Ping each URL, then the user picks one and enters the password.
+4. Ping each URL without a password (tunnel skip headers only); 200, 401 or 429 means reachable.
+   The user then picks one and enters the password.
 
 After connecting, `GET fcm/client` supplies the project ID, API key and database URL, which are
 stored in settings. On reconnect the URL is re-read from those sources, with an anonymous Firebase
@@ -151,7 +155,10 @@ ID token (`identitytoolkit.googleapis.com/v1/accounts:signUp`) when available.
 
 With "Use Local Connection" on, probe the server-reported IPv6 (if enabled) and then IPv4
 addresses on the configured port (default 1234), `https` then `http`, with a 3 s ping timeout.
-The first 200 sets the origin override.
+Only addresses on a subnet of an active, non-loopback local adapter are probed, and link-local
+addresses are not. The first 200 sets the origin override, and nothing sets it before an address
+passes. A network change or resume drops the override at once, ends a running probe before its
+next ping, then probes again.
 
 ## Field ownership
 

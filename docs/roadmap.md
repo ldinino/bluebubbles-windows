@@ -13,13 +13,15 @@ TEST-1, `UX1` UX-1, `S1` STRETCH-1, `SEC2` SEC-2, and `U1` is the in-app updater
 
 As of 2026-12-31. In a new Head Engineer chat, say "pick up from the roadmap".
 
-1. SEC-3: PR #22 (`fix/sec-3-hardening`) is in revision. Audit the next push, then merge. Private
-   notes are on the maintainer's machine, not in the repo, under
-   `%USERPROFILE%\.copilot\session-state\`: `d32ac4bc-955a-472f-bdd2-547acbcdb426\files\`
-   (`sec-3-brief.md`, `security-review-0.25.1.md`) and
-   `1eca4514-7ce1-453d-8fde-b5f78aa9fe80\files\` (`sec-3-handoff.md`).
-2. Brief CHORE-3, then release 0.25.1 (SEC-2).
-3. Work down phase 1.
+1. SEC-3 is merged. Brief CHORE-3 (with the release workflow item from the SEC-3 review), then
+   release 0.25.1 (SEC-2).
+2. Work down phase 1.
+
+Private SEC-3 notes are on the maintainer's machine, not in the repo, under
+`%USERPROFILE%\.copilot\session-state\`: `d32ac4bc-955a-472f-bdd2-547acbcdb426\files\` (brief and
+review), `1eca4514-7ce1-453d-8fde-b5f78aa9fe80\files\sec-3-handoff.md` and
+`ddceab45-5a6b-477e-b9b1-c9b48e3e6fec\files\sec-3-merge.md` (what to record after 0.25.1 ships,
+and an open decision).
 
 ## Release state
 
@@ -27,7 +29,7 @@ Latest release: **0.25.0** (`v0.25.0`, 2026-08-29). `main` is at 0.25.1, unrelea
 
 | Next releases | Contents |
 |---|---|
-| 0.25.1 | Phase 1 security update: .NET 10 (merged), security fixes, toolchain update |
+| 0.25.1 | Phase 1 security update: .NET 10 (merged), security fixes (merged), toolchain update |
 | 0.30.0 | Phases 2 and 3 (requested as "0.3"; 0.3.0 would sort below 0.25.1, so agreed as 0.30.0) |
 
 ## Phase 0: branch pruning
@@ -40,8 +42,9 @@ Latest release: **0.25.0** (`v0.25.0`, 2026-08-29). `main` is at 0.25.1, unrelea
 
 In working order. Only SEC-3, CHORE-3 and SEC-2 gate 0.25.1.
 
-1. **SEC-3** Security review fixes. Review done 2026-12-31 at `708790d`. Routine patching: public
-   text stays brief and findings stay out of the repo.
+1. **SEC-3** Done 2026-12-31 (PR 22). Security review fixes: 758/758 Debug and Release, clean
+   build, and in-app checks on invented data. Routine patching: public text stays brief and
+   findings stay out of the repo.
 2. **CHORE-3** Toolchain update: Windows App SDK 2.0.1 -> 2.7.x (support requires the latest
    patch), CommunityToolkit.WinUI 8.3, Windows SDK BuildTools and release pipeline hardening.
    2.6.4 fixes the missing Insights resource DLL, so the vendored copy should go, which may
@@ -51,7 +54,9 @@ In working order. Only SEC-3, CHORE-3 and SEC-2 gate 0.25.1.
    System.Text.Json 10.0.8 (two high advisories). Before releasing: fresh dry run (its artifact
    lasts 7 days), install that Setup.exe over 0.25.0, check settings, pins, mutes and toast click,
    reply and reaction. Record the updater's first real run (the 0.24.0 -> 0.25.0 hop has no
-   recorded result).
+   recorded result). Still unchecked by a person from SEC-3: Google sign-in with a real account;
+   clicking a link card and a text link; opening a video, audio file, PDF and an image from a
+   thread; completing a save; the local connection at home.
 4. **TEST-2** Evaluate the tests and condense what we don't need.
 5. **CHORE-6** Remove Claude Code remnants.
 6. **CHORE-7** Check the dev machine's installed dependencies; uninstall what the project doesn't
@@ -87,7 +92,8 @@ In working order. Only SEC-3, CHORE-3 and SEC-2 gate 0.25.1.
   history.
 - **UX-2** Chrome, responsiveness, frame rate, resource use and bubble appearance (color, shape,
   texture and finish, spacing).
-- **BUG-24** LAN detection fails in setup and when switching connection method in Settings.
+- **BUG-24** LAN detection fails in setup and when switching connection method in Settings. Also
+  takes the SEC-3 leftovers (private notes).
 - **UX-3** Whole-project UX pass, including the UX-1 copy pass.
 - **BUG-25** Avatars look crunchy when scaled down and flicker on first render.
 - **BUG-26** Context menu is offset from the pointer on short sent messages.

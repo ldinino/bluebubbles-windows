@@ -72,9 +72,8 @@ Versions before 0.22.5 also kept a plaintext copy in `settings.json`; updating r
 automatically ([GHSA-7r7p-r4ph-w8m5](https://github.com/ldinino/bluebubbles-windows/security/advisories/GHSA-7r7p-r4ph-w8m5)).
 Those older installers have been taken down, so just grab the latest.
 
-Found a vulnerability? Please **don't** open a public issue —
-[report it privately](https://github.com/ldinino/bluebubbles-windows/security/advisories/new).
-See [SECURITY.md](SECURITY.md).
+Found a vulnerability? Please **don't** post details in public.
+[SECURITY.md](SECURITY.md) explains how to report it privately.
 
 ## Build from source
 
