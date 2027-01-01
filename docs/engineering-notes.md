@@ -141,3 +141,5 @@ live-server or installed-app behavior. Wire behavior is in [PROTOCOL.md](PROTOCO
   disclosure; GitHub private vulnerability reporting stays off; phases 2 and 3 ship as 0.30.0.
 - **2026-12-31,** the server (source on `master`) answers 401 to a request with no password and
   does not count it as a failed login; a wrong password is counted and can get the client a 429.
+- **2027-01-01,** maintainer: 0.25.1 was routine maintenance, not a breach or incident, so it has
+  no GitHub Security Advisory; `SECURITY.md` no longer promises one for every fix.

@@ -13,12 +13,7 @@ TEST-1, `UX1` UX-1, `S1` STRETCH-1, `SEC2` SEC-2, and `U1` is the in-app updater
 
 As of 2027-01-01. In a new Head Engineer chat, say "pick up from the roadmap".
 
-1. 0.25.1 is released. Work down phase 1, starting with TEST-2.
-
-Private SEC-3 notes are on the maintainer's machine, not in the repo, under
-`%USERPROFILE%\.copilot\session-state\`: `d32ac4bc-955a-472f-bdd2-547acbcdb426\files\` (brief and
-review), `1eca4514-7ce1-453d-8fde-b5f78aa9fe80\files\sec-3-handoff.md` and
-`ddceab45-5a6b-477e-b9b1-c9b48e3e6fec\files\sec-3-merge.md` (still open items).
+0.25.1 is released. Work down phase 1, starting with TEST-2.
 
 ## Release state
 
@@ -28,36 +23,25 @@ Latest release: **0.25.1** (`v0.25.1`, 2027-01-01).
 |---|---|
 | 0.30.0 | Phases 2 and 3 (requested as "0.3"; 0.3.0 would sort below 0.25.1, so agreed as 0.30.0) |
 
-## Phase 0: branch pruning
-
-- **CHORE-5** Done 2026-12-31. Local has only `main`, one worktree, no stashes. Deleted
-  `imessage-win` and closed Dependabot PR 19 (obsolete). Dependabot PR 21 closed once CHORE-3
-  made it obsolete.
-
-## Phase 1: security update (0.25.1) and project hygiene
+## Phase 1: project hygiene
 
 In working order.
 
-1. **SEC-3** Done 2026-12-31 (PR 22). Routine patching: public text stays brief and findings stay
-   out of the repo.
-2. **CHORE-3** Done 2027-01-01 (PR 23).
-3. **SEC-2** Done 2027-01-01: 0.25.1 released.
-4. **TEST-2** Evaluate the tests and condense what we don't need.
-5. **CHORE-6** Remove Claude Code remnants.
-6. **CHORE-7** Check the dev machine's installed dependencies; uninstall what the project doesn't
+1. **TEST-2** Evaluate the tests and condense what we don't need.
+2. **CHORE-6** Remove Claude Code remnants.
+3. **CHORE-7** Check the dev machine's installed dependencies; uninstall what the project doesn't
    need, after the maintainer approves the list.
-7. **CHORE-8** Clone and build on any machine: drop unneeded local files (`.TRASH/`), commit what
+4. **CHORE-8** Clone and build on any machine: drop unneeded local files (`.TRASH/`), commit what
    is needed, document the dependency shortlist.
-8. **CHORE-9** Review the build, build-and-run and publish scripts with the updated toolchain:
+5. **CHORE-9** Review the build, build-and-run and publish scripts with the updated toolchain:
    clear, portable, consistent, secure, one-click, and documented where not one-click. Also stop
    upgrades keeping files a newer payload dropped: the versioned `mscordaccore` DLL stays behind
    at each .NET patch.
-9. **REFACTOR-4** Organize folders (source, tests, core, debug builds) and update scripts,
+6. **REFACTOR-4** Organize folders (source, tests, core, debug builds) and update scripts,
    dependencies and docs. Move short IDs in code, script and workflow comments to the new form.
-10. **DOC-1** One build and install document, replacing INSTALL.md.
-11. **DOC-2** Merge WRITING-GUIDE.md and release-notes.md.
-12. **DOC-3** Merge scope.md, DESIGN.md and PROTOCOL.md.
-13. **DOC-4** Readable IDs. Done in the docs 2026-12-31; comments follow with REFACTOR-4.
+7. **DOC-1** One build and install document, replacing INSTALL.md.
+8. **DOC-2** Merge WRITING-GUIDE.md and release-notes.md.
+9. **DOC-3** Merge scope.md, DESIGN.md and PROTOCOL.md.
 
 ## Phase 2: fixtures, README, logging, settings, sync (0.30.0)
 
@@ -121,12 +105,17 @@ Follow-ups on closed work:
   could render twice; the tile preview may look odd when the newest row is a system event.
 - **FEAT-6** The export attachment-copy path is unverified against real cached photos.
 - **BUG-2g** Watch fast scrolling now that downloads follow the viewport.
+- **SEC-3** Open items are in private notes on the maintainer's machine, not in the repo, under
+  `%USERPROFILE%\.copilot\session-state\`: `d32ac4bc-955a-472f-bdd2-547acbcdb426\files\`,
+  `1eca4514-7ce1-453d-8fde-b5f78aa9fe80\files\sec-3-handoff.md` and
+  `ddceab45-5a6b-477e-b9b1-c9b48e3e6fec\files\sec-3-merge.md`.
 
 ## Done
 
 | Release | Date | Contents |
 |---|---|---|
-| 0.25.1 | 2027-01-01 | SEC-2 .NET 10; SEC-3 security hardening; CHORE-3 toolchain and release workflow. Maintainer checked the installer and the in-app update from 0.25.0 |
+| 0.25.1 | 2027-01-01 | SEC-2 .NET 10 (PR 20); SEC-3 security hardening (PR 22); CHORE-3 toolchain and release workflow (PR 23) |
+| none | 2026-12-31 | CHORE-5 branch pruning; DOC-4 readable IDs in the docs (code comments follow with REFACTOR-4) |
 | 0.25.0 | 2026-08-29 | REFACTOR-1b, 1c, 1a-2, 2, 3 (one writer per entity, transport cleanup, dead scaffolding, single announcer); BUG-2b draw timing; BUG-2c, 2n, 8, 10, 11, 12; FEAT-6 export; BUG-2d, 9 closed by investigation |
 | 0.24.0 | 2026-08-23 | BUG-7 duplicate attachments; FEAT-5 toast actions; in-app updater |
 | 0.23.0 | 2026-08-13 | BUG-1, BUG-2 family, BUG-4 to 6; CLEANUP-1 to 3 removed unused settings; REFACTOR-1a message writer; BUG-3 won't fix |

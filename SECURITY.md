@@ -24,10 +24,12 @@ contact, with no details: no description of the problem, no steps and no logs. T
 will reply with a way to send them privately.
 
 Helpful things to send privately, if you have them: the affected version, what an attacker gains,
-the steps to reproduce, and whether you want credit in the published advisory.
+the steps to reproduce, and whether you want to be credited.
 
-Please give a reasonable window to ship a fix before disclosing publicly. Fixes are published as
-a normal release plus a [GitHub Security Advisory](https://github.com/ldinino/bluebubbles-windows/security/advisories).
+Please give a reasonable window to ship a fix before disclosing publicly. Fixes ship in a normal
+release. Routine maintenance and hardening are not announced separately; a
+[GitHub Security Advisory](https://github.com/ldinino/bluebubbles-windows/security/advisories) is
+published when a breach or security incident calls for one.
 
 ## Scope
 
