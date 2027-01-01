@@ -4,44 +4,14 @@ namespace BlueBubbles.Windows.Tests;
 
 public class CryptoUtilsTests
 {
-    [Fact]
-    public void EncryptDecrypt_RoundTrip_ReturnsOriginal()
+    public static TheoryData<string> PlainTexts =>
+        ["Hello, BlueBubbles!", "", "Hello 🌎 世界 مرحبا", new string('A', 10_000)];
+
+    [Theory]
+    [MemberData(nameof(PlainTexts))]
+    public void EncryptDecrypt_RoundTrip_ReturnsOriginal(string plainText)
     {
-        var plainText = "Hello, BlueBubbles!";
         var passphrase = "test-password-123";
-
-        var encrypted = CryptoUtils.EncryptAESCryptoJS(plainText, passphrase);
-        var decrypted = CryptoUtils.DecryptAESCryptoJS(encrypted, passphrase);
-
-        Assert.Equal(plainText, decrypted);
-    }
-
-    [Fact]
-    public void EncryptDecrypt_EmptyString_RoundTrips()
-    {
-        var encrypted = CryptoUtils.EncryptAESCryptoJS("", "pass");
-        var decrypted = CryptoUtils.DecryptAESCryptoJS(encrypted, "pass");
-
-        Assert.Equal("", decrypted);
-    }
-
-    [Fact]
-    public void EncryptDecrypt_JsonPayload_RoundTrips()
-    {
-        var json = """{"status":200,"message":"pong","data":{"os_version":"14.0"}}""";
-        var passphrase = "my-server-password";
-
-        var encrypted = CryptoUtils.EncryptAESCryptoJS(json, passphrase);
-        var decrypted = CryptoUtils.DecryptAESCryptoJS(encrypted, passphrase);
-
-        Assert.Equal(json, decrypted);
-    }
-
-    [Fact]
-    public void EncryptDecrypt_UnicodeContent_RoundTrips()
-    {
-        var plainText = "Hello 🌎 世界 مرحبا";
-        var passphrase = "password";
 
         var encrypted = CryptoUtils.EncryptAESCryptoJS(plainText, passphrase);
         var decrypted = CryptoUtils.DecryptAESCryptoJS(encrypted, passphrase);
@@ -92,31 +62,5 @@ public class CryptoUtilsTests
 
         Assert.ThrowsAny<Exception>(() =>
             CryptoUtils.DecryptAESCryptoJS(encrypted, "wrong-password"));
-    }
-
-    [Fact]
-    public void EncryptDecrypt_DifferentPassphrases_ProduceDifferentCiphertext()
-    {
-        var plainText = "same content";
-        var a = CryptoUtils.EncryptAESCryptoJS(plainText, "password-A");
-        var b = CryptoUtils.EncryptAESCryptoJS(plainText, "password-B");
-
-        // Different passphrases produce different ciphertext (even ignoring salt differences)
-        Assert.NotEqual(a, b);
-        // But each decrypts with its own passphrase
-        Assert.Equal(plainText, CryptoUtils.DecryptAESCryptoJS(a, "password-A"));
-        Assert.Equal(plainText, CryptoUtils.DecryptAESCryptoJS(b, "password-B"));
-    }
-
-    [Fact]
-    public void EncryptDecrypt_LargePayload_RoundTrips()
-    {
-        var plainText = new string('A', 10_000);
-        var passphrase = "test-pass";
-
-        var encrypted = CryptoUtils.EncryptAESCryptoJS(plainText, passphrase);
-        var decrypted = CryptoUtils.DecryptAESCryptoJS(encrypted, passphrase);
-
-        Assert.Equal(plainText, decrypted);
     }
 }

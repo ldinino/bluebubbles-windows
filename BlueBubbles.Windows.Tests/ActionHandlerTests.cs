@@ -116,21 +116,6 @@ public class ActionHandlerTests
     }
 
     [Fact]
-    public void GroupNameChange_FiresChatUpdated()
-    {
-        var handler = new ActionHandler();
-        ChatUpdatedEventArgs? received = null;
-        handler.ChatUpdated += (_, e) => received = e;
-
-        var json = Parse("""{"guid": "chat-group", "displayName": "New Name"}""");
-
-        handler.HandleEvent(SocketEvents.GroupNameChange, json, "Test");
-
-        Assert.NotNull(received);
-        Assert.Equal(SocketEvents.GroupNameChange, received!.EventType);
-    }
-
-    [Fact]
     public void GroupNameChange_ExposesChatFromMessagePayload()
     {
         // The server emits these events as a serialized message whose chats[0] is the freshly loaded
@@ -161,10 +146,11 @@ public class ActionHandlerTests
     }
 
     [Theory]
+    [InlineData(SocketEvents.GroupNameChange)]
     [InlineData(SocketEvents.ParticipantAdded)]
     [InlineData(SocketEvents.ParticipantRemoved)]
     [InlineData(SocketEvents.ParticipantLeft)]
-    public void ParticipantEvents_FireChatUpdated(string eventName)
+    public void GroupEvents_FireChatUpdated(string eventName)
     {
         var handler = new ActionHandler();
         ChatUpdatedEventArgs? received = null;
@@ -179,17 +165,10 @@ public class ActionHandlerTests
     }
 
     [Fact]
-    public void ShouldNotifyForNewMessageGuid_FirstCall_ReturnsTrue()
+    public void ShouldNotifyForNewMessageGuid_TrueOnce_ThenFalseForTheSameGuid()
     {
         var handler = new ActionHandler();
         Assert.True(handler.ShouldNotifyForNewMessageGuid("msg-001"));
-    }
-
-    [Fact]
-    public void ShouldNotifyForNewMessageGuid_DuplicateCall_ReturnsFalse()
-    {
-        var handler = new ActionHandler();
-        handler.ShouldNotifyForNewMessageGuid("msg-001");
         Assert.False(handler.ShouldNotifyForNewMessageGuid("msg-001"));
     }
 

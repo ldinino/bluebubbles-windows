@@ -6,27 +6,17 @@ namespace BlueBubbles.Windows.Tests;
 public class TestDbContextFactory : IDbContextFactory<BlueBubblesDbContext>
 {
     private readonly DbContextOptions<BlueBubblesDbContext> _options;
-    private Microsoft.Data.Sqlite.SqliteConnection? _connection;
 
-    public TestDbContextFactory(DbContextOptions<BlueBubblesDbContext> options)
+    private TestDbContextFactory(DbContextOptions<BlueBubblesDbContext> options)
     {
         _options = options;
     }
 
-    public BlueBubblesDbContext CreateDbContext()
-    {
-        var db = new BlueBubblesDbContext(_options);
-        if (_connection is null)
-        {
-            _connection = (Microsoft.Data.Sqlite.SqliteConnection)db.Database.GetDbConnection();
-            _connection.Open();
-            db.Database.EnsureCreated();
-        }
-        return db;
-    }
+    public BlueBubblesDbContext CreateDbContext() => new(_options);
 
     public static TestDbContextFactory Create()
     {
+        // The in-memory database lives as long as this connection stays open; the options hold it.
         var connection = new Microsoft.Data.Sqlite.SqliteConnection("Data Source=:memory:");
         connection.Open();
 
@@ -35,8 +25,7 @@ public class TestDbContextFactory : IDbContextFactory<BlueBubblesDbContext>
             .Options;
 
         var factory = new TestDbContextFactory(options);
-        factory._connection = connection;
-        using var db = new BlueBubblesDbContext(options);
+        using var db = factory.CreateDbContext();
         db.Database.EnsureCreated();
         return factory;
     }
