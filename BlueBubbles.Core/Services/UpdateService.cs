@@ -94,7 +94,7 @@ public sealed class UpdateService : IUpdateService
 
     private const string AssetPrefix = "BlueBubbles-Setup-";
 
-    // x64 only: arm64 is blocked on a vendored x64 runtime DLL (punchlist S1).
+    // x64 only: arm64 is blocked until validated on ARM hardware (roadmap STRETCH-1).
     private const string AssetSuffix = "-x64.exe";
 
     private const string DigestPrefix = "sha256:";
