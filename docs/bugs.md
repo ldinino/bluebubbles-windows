@@ -6,7 +6,7 @@ investigation text is in git history (`docs/PUNCHLIST.md` and `docs/PUNCHLIST-AR
 removed 2026-12-31).
 
 **IDs:** releases before 0.23.0 reused numbers, so entries are grouped by series. Never reuse an
-ID; the next new bug is **BUG-27**.
+ID; the next new bug is **BUG-28**.
 
 ## Open and watching
 
@@ -25,6 +25,11 @@ Scaled-down avatars look jagged, and they flicker on first render. Reported by t
 ### BUG-26: context menu offset on short sent messages
 The menu opens skewed from the pointer. Reported by the maintainer, 2026-12-31; not yet
 reproduced or traced.
+
+### BUG-27: a failed reply from a toast disappears without a trace
+A toast reply goes straight to `OutgoingMessageService`, so there is no bubble to mark as failed,
+nothing is logged and the chat's toasts are already cleared. The typed text is lost. Reproduced
+2027-01-01 with no server configured, using a simulated activation.
 
 ### BUG-20: the one-time sync heal runs on every launch
 `SettingsService` neither saves nor loads `SyncModelVersion` or `LastUpdatedSync`, so every launch

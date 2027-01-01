@@ -48,6 +48,9 @@ live-server or installed-app behavior. Wire behavior is in [PROTOCOL.md](PROTOCO
   `PushNotifications\Backup` entry under `HKCU\...\CurrentVersion`; remove them.
 - UI Automation can drive the app from Windows PowerShell (list items support Invoke). The save
   picker is hosted by `PickerHost.exe` and lists real folders: read only the controls you need.
+- `reg delete` given an empty path variable removes the parent key. Before deleting, check each
+  path is non-empty and names your own leaf key (learned 2027-01-01). `publish.ps1` wipes `bin`,
+  so resolve exe paths before running it.
 
 ## Platform facts (measured)
 
