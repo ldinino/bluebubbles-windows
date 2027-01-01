@@ -1,6 +1,8 @@
 using System.Diagnostics;
 using System.Net;
+using System.Security.Cryptography;
 using System.Text;
+using System.Web;
 
 namespace BlueBubbles.Core.Services;
 
@@ -20,12 +22,32 @@ public static class OAuthLoopbackListener
         </style></head>
         <body><div class="card"><p>Completing sign-in&hellip;</p></div>
         <script>
-        var h = window.location.hash.substring(1);
-        var t = new URLSearchParams(h).get('access_token');
-        if (t) window.location.href = '/oauth/complete?access_token=' + encodeURIComponent(t);
-        else document.querySelector('.card').innerHTML = '<p>Could not extract token. You may close this tab.</p>';
+        var p = new URLSearchParams(window.location.hash.substring(1));
+        history.replaceState(null, '', window.location.pathname);
+        if (p.get('access_token')) {
+          var f = document.createElement('form');
+          f.method = 'post';
+          f.action = '/oauth/complete';
+          ['access_token', 'state'].forEach(function (name) {
+            var input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = name;
+            input.value = p.get(name) || '';
+            f.appendChild(input);
+          });
+          document.body.appendChild(f);
+          f.submit();
+        } else {
+          document.querySelector('.card').innerHTML = '<p>Could not extract token. You may close this tab.</p>';
+        }
         </script>
         </body></html>
+        """;
+
+    private const string RejectedHtml = """
+        <!DOCTYPE html>
+        <html><head><title>BlueBubbles</title></head>
+        <body><p>Sign-in couldn't be verified. Close this tab and sign in again from BlueBubbles.</p></body></html>
         """;
 
     private const string SuccessHtml = """
@@ -46,8 +68,13 @@ public static class OAuthLoopbackListener
         </div></body></html>
         """;
 
-    public static async Task<string?> ListenForTokenAsync(string oauthUrl, CancellationToken ct = default)
+    /// <summary>Runs one browser sign-in: opens <paramref name="buildUrl"/> with a fresh random
+    /// state and waits for the callback page to post a token back with that state. Null when
+    /// cancelled.</summary>
+    public static async Task<string?> ListenForTokenAsync(Func<string, string> buildUrl,
+        CancellationToken ct = default, Action<string>? openBrowser = null)
     {
+        var state = Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
         using var listener = new HttpListener();
         listener.Prefixes.Add(ListenerPrefix);
         listener.Start();
@@ -61,7 +88,9 @@ public static class OAuthLoopbackListener
 
         try
         {
-            Process.Start(new ProcessStartInfo(oauthUrl) { UseShellExecute = true });
+            var url = buildUrl(state);
+            if (openBrowser is not null) openBrowser(url);
+            else Process.Start(new ProcessStartInfo(url) { UseShellExecute = true });
 
             while (true)
             {
@@ -79,10 +108,15 @@ public static class OAuthLoopbackListener
                 }
                 else if (path == "/oauth/complete")
                 {
-                    var token = context.Request.QueryString["access_token"];
-                    await WriteHtmlAsync(context.Response, SuccessHtml);
-                    if (!string.IsNullOrEmpty(token))
+                    var token = await ReadPostedTokenAsync(context.Request, state);
+                    if (token is null)
                     {
+                        AppLog.Warn(LogCategory.OAuth, "ignored a sign-in response that did not match this attempt");
+                        await WriteHtmlAsync(context.Response, RejectedHtml, HttpStatusCode.BadRequest);
+                    }
+                    else
+                    {
+                        await WriteHtmlAsync(context.Response, SuccessHtml);
                         AppLog.Info(LogCategory.OAuth, "access token received");
                         return token;
                     }
@@ -97,10 +131,19 @@ public static class OAuthLoopbackListener
         catch (OperationCanceledException) { return null; }
     }
 
-    private static async Task WriteHtmlAsync(HttpListenerResponse response, string html)
+    private static async Task<string?> ReadPostedTokenAsync(HttpListenerRequest request, string state)
+    {
+        if (request.HttpMethod != "POST") return null;
+        using var reader = new StreamReader(request.InputStream, Encoding.UTF8);
+        var form = HttpUtility.ParseQueryString(await reader.ReadToEndAsync());
+        return form["state"] == state && form["access_token"] is { Length: > 0 } token ? token : null;
+    }
+
+    private static async Task WriteHtmlAsync(HttpListenerResponse response, string html,
+        HttpStatusCode status = HttpStatusCode.OK)
     {
         response.ContentType = "text/html; charset=utf-8";
-        response.StatusCode = 200;
+        response.StatusCode = (int)status;
         var buffer = Encoding.UTF8.GetBytes(html);
         response.ContentLength64 = buffer.Length;
         await response.OutputStream.WriteAsync(buffer);

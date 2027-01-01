@@ -328,7 +328,11 @@ public partial class SocketService : ObservableObject, ISocketService
         try
         {
             var newUrl = await _firebase.FetchNewServerUrlAsync();
-            if (newUrl is not null && newUrl != _config.ServerUrl)
+            if (newUrl is not null && AddressHelpers.DropsHttps(_config.ServerUrl, newUrl))
+            {
+                AppLog.Warn(LogCategory.Socket, "Ignored a refreshed server URL that does not use HTTPS.");
+            }
+            else if (newUrl is not null && newUrl != _config.ServerUrl)
             {
                 AppLog.Info(LogCategory.Socket, $"Server URL changed: {_config.ServerUrl} -> {newUrl}");
                 _config.ServerUrl = newUrl;

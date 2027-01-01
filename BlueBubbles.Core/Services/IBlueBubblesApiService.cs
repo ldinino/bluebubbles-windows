@@ -10,6 +10,8 @@ public interface IBlueBubblesApiService
     // ── Server ──
 
     Task<ApiResponse<JsonElement>> PingAsync(CancellationToken ct = default);
+    /// <summary>Pings a candidate origin, leaving <see cref="OriginOverride"/> untouched.</summary>
+    Task<ApiResponse<JsonElement>> PingAddressAsync(string origin, CancellationToken ct = default);
     Task<ApiResponse<ServerInfo>> GetServerInfoAsync(CancellationToken ct = default);
     Task<ApiResponse<JsonElement>> SoftRestartAsync(CancellationToken ct = default);
     Task<ApiResponse<JsonElement>> HardRestartAsync(CancellationToken ct = default);

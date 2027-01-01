@@ -1,3 +1,4 @@
+using BlueBubbles.Core.Services;
 using BlueBubbles.Core.Utils;
 using Xunit;
 
@@ -77,6 +78,47 @@ public class LinkMetadataParserTests
         const string html = """<meta name="twitter:title" content="Tweet Title">""";
         var meta = LinkMetadataParser.Parse(html, Base);
         Assert.Equal("Tweet Title", meta!.Title);
+    }
+
+    [Theory]
+    [InlineData("file:///C:/invented.png")]
+    [InlineData("data:image/png;base64,AAAA")]
+    [InlineData("ftp://cdn.example.com/a.png")]
+    public void Parse_KeepsOnlyHttpAndHttpsImages(string image)
+    {
+        var meta = LinkMetadataParser.Parse(
+            $"""<meta property="og:title" content="T"><meta property="og:image" content="{image}">""", Base);
+
+        Assert.Equal("T", meta!.Title);
+        Assert.Null(meta.ImageUrl);
+    }
+
+    // As large as the fetcher reads, and slow for the patterns to work through.
+    private static readonly string SlowToScan =
+        string.Concat(Enumerable.Repeat("<meta property=\"og:title\" ", 20_000));
+
+    [Fact]
+    public async Task Parse_GivesUpOnAPageThatIsSlowToScan()
+    {
+        var parse = Task.Run(() => LinkMetadataParser.Parse(SlowToScan, Base));
+
+        Assert.Null(await parse.WaitAsync(TimeSpan.FromSeconds(10)));
+    }
+
+    [Fact]
+    public async Task FetchAsync_ReturnsToTheCallerBeforeParsing()
+    {
+        // The response is ready at once, so only the parse can leave the task incomplete.
+        var handler = new MockHandler(new HttpResponseMessage(System.Net.HttpStatusCode.OK)
+        {
+            Content = new StringContent(SlowToScan, System.Text.Encoding.UTF8, "text/html")
+        });
+        var service = new LinkPreviewService(handler.CreateClient());
+
+        var fetch = service.FetchAsync("https://example.com/page");
+
+        Assert.False(fetch.IsCompleted);
+        Assert.Null(await fetch.WaitAsync(TimeSpan.FromSeconds(10)));
     }
 
     [Fact]

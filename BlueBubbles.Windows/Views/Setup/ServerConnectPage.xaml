@@ -65,9 +65,6 @@
                                 <Button Content="Sign in with Google"
                                         HorizontalAlignment="Stretch"
                                         Click="OnGoogleSignInClick" />
-                                <HyperlinkButton Content="Use your browser instead"
-                                                 HorizontalAlignment="Center"
-                                                 Click="OnBrowserSignInClick" />
                             </StackPanel>
 
                             <!-- Browser auth in progress -->

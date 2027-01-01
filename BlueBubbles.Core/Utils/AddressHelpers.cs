@@ -5,6 +5,12 @@ public static class AddressHelpers
     private static readonly string[] HttpsTunnelHosts =
         ["ngrok", "trycloudflare.com", "zrok"];
 
+    /// <summary>True when <paramref name="candidate"/> would replace an https address with one that
+    /// is not https.</summary>
+    public static bool DropsHttps(string current, string candidate)
+        => current.StartsWith("https://", StringComparison.OrdinalIgnoreCase)
+           && !candidate.StartsWith("https://", StringComparison.OrdinalIgnoreCase);
+
     public static string? SanitizeServerAddress(string? address)
     {
         if (string.IsNullOrWhiteSpace(address)) return null;

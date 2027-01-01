@@ -167,8 +167,7 @@ public class FirebaseService : IFirebaseService
             using var response = await _httpClient.SendAsync(request, ct);
             if (!response.IsSuccessStatusCode)
             {
-                var body = await response.Content.ReadAsStringAsync(ct);
-                AppLog.Error(LogCategory.Firebase, $"Firestore fetch failed: {response.StatusCode} — {body}");
+                AppLog.Error(LogCategory.Firebase, $"Firestore fetch failed: {response.StatusCode}");
                 return null;
             }
 
@@ -182,7 +181,7 @@ public class FirebaseService : IFirebaseService
                 return AddressHelpers.SanitizeServerAddress(value.GetString());
             }
 
-            AppLog.Warn(LogCategory.Firebase, $"Firestore doc missing serverUrl field. Fields: {doc}");
+            AppLog.Warn(LogCategory.Firebase, "Firestore doc missing serverUrl field");
         }
         catch (Exception ex)
         {

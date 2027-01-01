@@ -323,11 +323,6 @@ public sealed partial class ChatDetailsPage : Page
         // Other files: ensure it's downloaded, then open with the default app.
         if (att.LocalPath is null) await att.DownloadAsync();
         if (att.LocalPath is null) return;
-        try
-        {
-            var file = await global::Windows.Storage.StorageFile.GetFileFromPathAsync(att.LocalPath);
-            await global::Windows.System.Launcher.LaunchFileAsync(file);
-        }
-        catch { }
+        await Helpers.ExternalFileOpener.OpenAsync(att.LocalPath);
     }
 }

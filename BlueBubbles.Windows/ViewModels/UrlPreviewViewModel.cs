@@ -1,4 +1,5 @@
 using BlueBubbles.Core.Models;
+using BlueBubbles.Core.Utils;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -45,7 +46,7 @@ public partial class UrlPreviewViewModel : ObservableObject
     /// <c>ILinkPreviewService</c>; null in non-DI contexts (e.g. tests), which simply disables fetching.</summary>
     public Func<string, CancellationToken, Task<LinkMetadata?>>? Fetcher { get; set; }
 
-    public string Host => Uri.TryCreate(Url, UriKind.Absolute, out var u) ? u.Host : Url;
+    public string Host => UrlDetector.DisplayHost(Url);
 
     /// <summary>Title to display, falling back to the site name and finally the host.</summary>
     public string DisplayTitle =>

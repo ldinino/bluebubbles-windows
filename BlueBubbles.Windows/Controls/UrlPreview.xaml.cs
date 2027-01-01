@@ -1,4 +1,6 @@
 using System.ComponentModel;
+using BlueBubbles.Core.Services;
+using BlueBubbles.Core.Utils;
 using BlueBubbles.Windows.ViewModels;
 using Microsoft.UI.Input;
 using Microsoft.UI.Xaml;
@@ -111,12 +113,11 @@ public sealed partial class UrlPreview : UserControl
         SummaryText.Text = summary ?? string.Empty;
         SummaryText.Visibility = string.IsNullOrWhiteSpace(summary) ? Visibility.Collapsed : Visibility.Visible;
 
-        var site = string.IsNullOrWhiteSpace(vm.SiteName) ? vm.Host : vm.SiteName!;
-        SiteText.Text = site;
-        SiteText.Visibility = (vm.State == UrlPreviewState.Rich
-                               && !string.IsNullOrWhiteSpace(site)
-                               && !string.Equals(site, vm.DisplayTitle, StringComparison.OrdinalIgnoreCase))
-            ? Visibility.Visible : Visibility.Collapsed;
+        // The last line always names the destination, in every state; a title that only repeats it
+        // is dropped instead.
+        SiteText.Text = vm.Host;
+        TitleText.Visibility = string.Equals(vm.Host, vm.DisplayTitle, StringComparison.OrdinalIgnoreCase)
+            ? Visibility.Collapsed : Visibility.Visible;
 
         var loading = vm.State == UrlPreviewState.Loading;
         var needs = vm.State == UrlPreviewState.NeedsPreview;
@@ -167,7 +168,13 @@ public sealed partial class UrlPreview : UserControl
             if (Interlocked.Read(ref _generation) == generation)
                 HeroContainer.Visibility = Visibility.Collapsed;
         };
-        bitmap.UriSource = uri;
+        // Windows rejects some URIs that System.Uri accepts; the card then has no hero.
+        try { bitmap.UriSource = uri; }
+        catch (Exception ex)
+        {
+            AppLog.Debug(LogCategory.Ui, $"A preview image was not loaded: {ex.GetType().Name}");
+            return;
+        }
         HeroImage.Source = bitmap;
     }
 
@@ -202,9 +209,9 @@ public sealed partial class UrlPreview : UserControl
         if (e.OriginalSource is DependencyObject source && IsWithin(source, ShowPreviewButton))
             return;
 
-        if (Uri.TryCreate(_vm.Url, UriKind.Absolute, out var uri))
+        if (UrlDetector.IsWebUrl(_vm.Url))
         {
-            try { await global::Windows.System.Launcher.LaunchUriAsync(uri); }
+            try { await global::Windows.System.Launcher.LaunchUriAsync(new Uri(_vm.Url)); }
             catch { }
         }
     }

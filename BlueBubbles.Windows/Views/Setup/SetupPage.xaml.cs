@@ -27,7 +27,6 @@ public sealed partial class SetupPage : Page
         {
             SetupStep.Welcome => typeof(WelcomePage),
             SetupStep.ServerConnect => typeof(ServerConnectPage),
-            SetupStep.GoogleSignIn => typeof(GoogleSignInPage),
             SetupStep.Syncing => typeof(SyncPage),
             SetupStep.Complete => typeof(SetupCompletePage),
             _ => typeof(WelcomePage)

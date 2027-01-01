@@ -1,3 +1,4 @@
+using BlueBubbles.Core.Utils;
 using BlueBubbles.Windows.ViewModels;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -14,7 +15,6 @@ namespace BlueBubbles.Windows.Views;
 
 public sealed partial class FullscreenMediaPage : Page
 {
-    private AttachmentViewModel? _attachment;
     private string? _localPath;
     private MediaPlayer? _player;
     private bool _fellBackToExternal;
@@ -29,7 +29,6 @@ public sealed partial class FullscreenMediaPage : Page
         base.OnNavigatedTo(e);
         if (e.Parameter is not AttachmentViewModel vm) return;
 
-        _attachment = vm;
         FileNameText.Text = vm.DisplayName;
 
         // May be opened straight from the media gallery before it's cached.
@@ -75,12 +74,11 @@ public sealed partial class FullscreenMediaPage : Page
 
         DispatcherQueue.TryEnqueue(async () =>
         {
-            try
-            {
-                var file = await StorageFile.GetFileFromPathAsync(_localPath);
-                await global::Windows.System.Launcher.LaunchFileAsync(file);
-            }
-            catch { }
+            // Nobody clicked for this launch, so only a video file gets it.
+            if (FileLaunchPolicy.IsVideoFile(_localPath))
+                await Helpers.ExternalFileOpener.OpenAsync(_localPath);
+            else
+                await Helpers.ExternalFileOpener.ShowInFolderAsync(_localPath);
 
             if (Frame.CanGoBack) Frame.GoBack();
         });
@@ -163,7 +161,8 @@ public sealed partial class FullscreenMediaPage : Page
 
         var ext = Path.GetExtension(_localPath);
         picker.SuggestedStartLocation = PickerLocationId.PicturesLibrary;
-        picker.SuggestedFileName = _attachment?.DisplayName ?? "image";
+        // The cached file's name is one Windows accepts; the sender's name may not be.
+        picker.SuggestedFileName = Path.GetFileName(_localPath);
         picker.FileTypeChoices.Add("File", [string.IsNullOrEmpty(ext) ? ".png" : ext]);
 
         var file = await picker.PickSaveFileAsync();
@@ -173,6 +172,7 @@ public sealed partial class FullscreenMediaPage : Page
         {
             var bytes = await System.IO.File.ReadAllBytesAsync(_localPath);
             await FileIO.WriteBytesAsync(file, bytes);
+            MarkOfTheWeb.Apply(file.Path); // only the bytes were copied, not the mark
         }
         catch { }
     }

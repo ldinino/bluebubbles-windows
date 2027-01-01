@@ -135,6 +135,31 @@ public class ChatExportServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task Export_CopiedAttachmentKeepsTheInternetZoneTag()
+    {
+        var cacheRoot = Path.Combine(_dir, "cache");
+        var cachedDir = Path.Combine(cacheRoot, "att-cached");
+        Directory.CreateDirectory(cachedDir);
+        await File.WriteAllTextAsync(Path.Combine(cachedDir, "beach.jpg"), "not-a-real-jpeg");
+
+        var (factory, chatId) = await SeedAsync(0, new MessageEntity
+        {
+            Guid = "m1", DateCreated = T0, OriginalRowId = 1,
+            Attachments =
+            [
+                new AttachmentEntity { Guid = "att-cached", TransferName = "beach.jpg", OriginalRowId = 1 },
+            ],
+        });
+
+        var svc = new ChatExportService(factory, new AttachmentCacheService(new MockApiService(), cacheRoot));
+        var destination = Path.Combine(_dir, "out");
+        await svc.ExportAsync([chatId], destination, new ChatExportOptions());
+
+        var copy = Path.Combine(destination, "attachments", $"{ExportFileNames.ShortHash("att-cached")}-beach.jpg");
+        Assert.Contains("ZoneId=3", await File.ReadAllTextAsync(copy + ":Zone.Identifier"));
+    }
+
+    [Fact]
     public async Task Export_NeverContactsTheServer()
     {
         // The service takes no API dependency at all, so a mid-export fetch is impossible by

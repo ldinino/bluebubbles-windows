@@ -49,9 +49,9 @@ public class BlueBubblesApiService : IBlueBubblesApiService
 
     // ── Helpers ──
 
-    private string BuildUrl(string path, Dictionary<string, string?>? extraParams = null)
+    private string BuildUrl(string path, Dictionary<string, string?>? extraParams = null, string? origin = null)
     {
-        var baseUrl = $"{ApiRoot}/{path}";
+        var baseUrl = $"{(origin is null ? ApiRoot : $"{origin}/api/v1")}/{path}";
         var allParams = new Dictionary<string, string?> { ["guid"] = _config.Password };
         if (extraParams is not null)
             foreach (var kv in extraParams)
@@ -172,6 +172,12 @@ public class BlueBubblesApiService : IBlueBubblesApiService
 
     public Task<ApiResponse<JsonElement>> PingAsync(CancellationToken ct = default)
         => GetAsync<JsonElement>("ping", ct: ct);
+
+    public async Task<ApiResponse<JsonElement>> PingAddressAsync(string origin, CancellationToken ct = default)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Get, BuildUrl("ping", origin: origin));
+        return await SendJsonAsync<JsonElement>(request, ct: ct);
+    }
 
     public async Task<ApiResponse<ServerInfo>> GetServerInfoAsync(CancellationToken ct = default)
     {
