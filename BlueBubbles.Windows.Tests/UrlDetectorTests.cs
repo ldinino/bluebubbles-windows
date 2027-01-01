@@ -51,6 +51,20 @@ public class UrlDetectorTests
         Assert.Equal("https://en.wikipedia.org/wiki/Foo_(bar)", token.Text);
     }
 
+    [Theory]
+    [InlineData("https://example.com\u2026")]
+    [InlineData("https://example.com\uFFFC")]
+    public void Find_TrimsATrailingEllipsisOrAttachmentMarker(string text)
+        => Assert.Equal("https://example.com", Assert.Single(UrlDetector.Find(text)).Url);
+
+    [Fact]
+    public void Find_EndsALinkAtAControlCharacter()
+    {
+        var token = Assert.Single(UrlDetector.Find("https://example.com/a\u0000b"));
+        Assert.Equal("https://example.com/a", token.Url);
+        Assert.Equal(token.Url.Length, token.Length);
+    }
+
     [Fact]
     public void Find_DetectsMultipleUrlsInOrder()
     {
@@ -76,6 +90,8 @@ public class UrlDetectorTests
     [InlineData("mailto:someone@example.com", false)]
     [InlineData("example.com", false)]
     [InlineData(null, false)]
+    [InlineData("https://example.com/a\u0000b", false)]
+    [InlineData("https://example.com/a\u009Fb", false)]
     public void IsWebUrl_AcceptsOnlyHttpAndHttps(string? url, bool expected)
         => Assert.Equal(expected, UrlDetector.IsWebUrl(url));
 
@@ -85,6 +101,7 @@ public class UrlDetectorTests
     [InlineData("see https://text.example", "file:///C:/invented.txt", null, "https://text.example")]
     [InlineData("see www.text.example", "invented-scheme:thing", "file:///C:/invented.txt", "https://www.text.example")]
     [InlineData("no link here", "file:///C:/invented.txt", "ftp://original.example", null)]
+    [InlineData("see https://text.example", "https://payload.example/a\u0000b", null, "https://text.example")]
     public void CardTarget_UsesOnlyWebUrls(string text, string? url, string? originalUrl, string? expected)
         => Assert.Equal(expected, UrlDetector.CardTarget(text, url, originalUrl));
 
@@ -95,12 +112,14 @@ public class UrlDetectorTests
         => Assert.Equal(expected, UrlDetector.DisplayHost(url));
 
     [Theory]
-    [InlineData("https://example.com\u2026", "example.com\u2026")]
-    [InlineData("https://example.com\uFFFC", "example.com\uFFFC")]
-    [InlineData("https://example.com\uFFFD", "example.com\uFFFD")]
-    [InlineData("https://example.com\u200D", "example.com\u200D")]
-    [InlineData("https://exa\u200Cmple.com", "exa\u200Cmple.com")]
-    public void DisplayHost_WithoutAnAsciiForm_IsTheHostAsWritten(string url, string expected)
+    [InlineData("https://example.com\u2026", "example.com%E2%80%A6")]
+    [InlineData("https://example.com\uFFFC", "example.com%EF%BF%BC")]
+    [InlineData("https://example.com\uFFFD", "example.com%EF%BF%BD")]
+    [InlineData("https://example.com\u200D", "example.com%E2%80%8D")]
+    [InlineData("https://exa\u200Cmple.com", "exa%E2%80%8Cmple.com")]
+    [InlineData("https://\u0435xample.com\u200D", "%D0%B5xample.com%E2%80%8D")] // Cyrillic first letter
+    [InlineData("https://_\u0435xample.com", "_%D0%B5xample.com")] // IdnHost returns it unencoded
+    public void DisplayHost_WithoutAnAsciiForm_IsTheHostPercentEscaped(string url, string expected)
         => Assert.Equal(expected, UrlDetector.DisplayHost(url));
 
     [Theory]
@@ -109,6 +128,8 @@ public class UrlDetectorTests
     [InlineData("hey https://example.com", false)]
     [InlineData("https://example.com and more", false)]
     [InlineData("https://example.com.", false)] // trailing period leaves trailing text
+    [InlineData("https://example.com\u2026", true)]
+    [InlineData("https://example.com\uFFFC", true)]
     public void IsSingleUrl_DistinguishesPureUrlMessages(string text, bool expected)
     {
         Assert.Equal(expected, UrlDetector.IsSingleUrl(text));
