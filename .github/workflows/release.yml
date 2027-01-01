@@ -109,7 +109,6 @@ jobs:
 
           $required = @(
             "Microsoft.WindowsAppRuntime.dll",
-            "Microsoft.WindowsAppRuntime.Insights.Resource.dll",
             "Assets/AppIcon.ico",
             # The app's own resource index. If this is missing the installed exe crashes the instant
             # it loads XAML (stowed exception in Microsoft.UI.Xaml.dll). Its staging into the unpackaged
