@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using BlueBubbles.Core.Services;
 using BlueBubbles.Core.Utils;
 using BlueBubbles.Windows.ViewModels;
 using Microsoft.UI.Input;
@@ -167,7 +168,13 @@ public sealed partial class UrlPreview : UserControl
             if (Interlocked.Read(ref _generation) == generation)
                 HeroContainer.Visibility = Visibility.Collapsed;
         };
-        bitmap.UriSource = uri;
+        // Windows rejects some URIs that System.Uri accepts; the card then has no hero.
+        try { bitmap.UriSource = uri; }
+        catch (Exception ex)
+        {
+            AppLog.Debug(LogCategory.Ui, $"A preview image was not loaded: {ex.GetType().Name}");
+            return;
+        }
         HeroImage.Source = bitmap;
     }
 
