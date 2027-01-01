@@ -18,8 +18,8 @@ As of 2026-12-31. In a new Head Engineer chat, say "pick up from the roadmap".
    `%USERPROFILE%\.copilot\session-state\`: `d32ac4bc-955a-472f-bdd2-547acbcdb426\files\`
    (`sec-3-brief.md`, `security-review-0.25.1.md`) and
    `1eca4514-7ce1-453d-8fde-b5f78aa9fe80\files\` (`sec-3-handoff.md`).
-2. Release 0.25.1 (SEC-2). Open: whether CHORE-3's release pipeline hardening goes in first.
-3. CHORE-3, then the rest of phase 1.
+2. Brief CHORE-3, then release 0.25.1 (SEC-2).
+3. Work down phase 1.
 
 ## Release state
 
@@ -27,7 +27,7 @@ Latest release: **0.25.0** (`v0.25.0`, 2026-08-29). `main` is at 0.25.1, unrelea
 
 | Next releases | Contents |
 |---|---|
-| 0.25.1 | Security update: .NET 10 (merged) and security fixes |
+| 0.25.1 | Phase 1 security update: .NET 10 (merged), security fixes, toolchain update |
 | 0.30.0 | Phases 2 and 3 (requested as "0.3"; 0.3.0 would sort below 0.25.1, so agreed as 0.30.0) |
 
 ## Phase 0: branch pruning
@@ -38,20 +38,20 @@ Latest release: **0.25.0** (`v0.25.0`, 2026-08-29). `main` is at 0.25.1, unrelea
 
 ## Phase 1: security update (0.25.1) and project hygiene
 
-In working order. Only SEC-3 and SEC-2 gate 0.25.1; the rest follows, before phase 2.
+In working order. Only SEC-3, CHORE-3 and SEC-2 gate 0.25.1.
 
 1. **SEC-3** Security review fixes. Review done 2026-12-31 at `708790d`. Routine patching: public
    text stays brief and findings stay out of the repo.
-2. **SEC-2** Release 0.25.1 as soon as SEC-3 merges (maintainer, 2026-12-31: the security update
-   does not wait for CHORE-3). Until then 0.25.0 installs stay on unsupported .NET 8 and
+2. **CHORE-3** Toolchain update: Windows App SDK 2.0.1 -> 2.7.x (support requires the latest
+   patch), CommunityToolkit.WinUI 8.3, Windows SDK BuildTools and release pipeline hardening.
+   2.6.4 fixes the missing Insights resource DLL, so the vendored copy should go, which may
+   unblock STRETCH-1. Needs a toast-click check.
+3. **SEC-2** Release 0.25.1 after SEC-3 and CHORE-3 (maintainer, 2026-12-31: the hardening and the
+   toolchain update ship together). Until then 0.25.0 installs stay on unsupported .NET 8 and
    System.Text.Json 10.0.8 (two high advisories). Before releasing: fresh dry run (its artifact
    lasts 7 days), install that Setup.exe over 0.25.0, check settings, pins, mutes and toast click,
    reply and reaction. Record the updater's first real run (the 0.24.0 -> 0.25.0 hop has no
    recorded result).
-3. **CHORE-3** Toolchain update: Windows App SDK 2.0.1 -> 2.7.x (support requires the latest
-   patch), CommunityToolkit.WinUI 8.3, Windows SDK BuildTools and release pipeline hardening.
-   2.6.4 fixes the missing Insights resource DLL, so the vendored copy should go, which may
-   unblock STRETCH-1. Needs a toast-click check.
 4. **TEST-2** Evaluate the tests and condense what we don't need.
 5. **CHORE-6** Remove Claude Code remnants.
 6. **CHORE-7** Check the dev machine's installed dependencies; uninstall what the project doesn't
