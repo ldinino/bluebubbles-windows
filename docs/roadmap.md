@@ -100,8 +100,6 @@ In working order.
 
 Follow-ups on closed work:
 
-- **CHORE-6** Maintainer only, not checked: whether a Claude app is still installed or authorized
-  on the GitHub account (github.com/settings/installations and /applications).
 - **BUG-10** Local add or remove participant refreshes from cache with no payload; check the
   details pane.
 - **BUG-12** `OnNewMessageReceived` de-duplicates bubbles only, so a double-delivered group event
@@ -118,7 +116,7 @@ Follow-ups on closed work:
 | Release | Date | Contents |
 |---|---|---|
 | 0.25.1 | 2027-01-01 | SEC-2 .NET 10 (PR 20); SEC-3 security hardening (PR 22); CHORE-3 toolchain and release workflow (PR 23) |
-| none | 2027-01-01 | CHORE-6 Claude Code remnants (PR 25): ignore rule removed; repo settings, local exclude rules and this project's Claude Code data on the dev machine deleted, and none found by name afterwards. Git history left as is; shared Claude files not opened |
+| none | 2027-01-01 | CHORE-6 Claude Code remnants (PR 25): ignore rule removed; repo settings, local exclude rules and this project's Claude Code data on the dev machine deleted, and none found by name afterwards. Git history left as is; shared Claude files not opened. The maintainer reported the GitHub app check done |
 | none | 2027-01-01 | TEST-2 test cleanup (PR 24): 758 to 733 cases, shared test doubles, fixed waits and the crypto flake removed. Verified in Debug, Release and 20 repeat runs; every product-code break the old tests caught is still caught |
 | none | 2026-12-31 | CHORE-5 branch pruning; DOC-4 readable IDs in the docs (code comments follow with REFACTOR-4) |
 | 0.25.0 | 2026-08-29 | REFACTOR-1b, 1c, 1a-2, 2, 3 (one writer per entity, transport cleanup, dead scaffolding, single announcer); BUG-2b draw timing; BUG-2c, 2n, 8, 10, 11, 12; FEAT-6 export; BUG-2d, 9 closed by investigation |
