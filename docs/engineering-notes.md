@@ -37,6 +37,14 @@ live-server or installed-app behavior. Wire behavior is in [PROTOCOL.md](PROTOCO
 - Incremental XAML builds keep stale `.xbf`; only a full clean build is evidence for UI work.
 - Debug builds are framework-dependent and use the installed Windows App Runtime (2.7.2 or
   later); `publish.ps1` output is self-contained.
+- The app's Debug build loads no files from Visual Studio or the installed Windows SDK
+  (diagnostic log, 2027-01-01; publish not logged, no clean machine tried). The maintainer does
+  not use Visual Studio; the C++ tools, CMake and Windows SDK on the dev machine are for other
+  work, so a passing build there does not show this project can do without them.
+- Dependency shortlist for CHORE-8, not yet proven on a clean machine (2027-01-01): the .NET SDK
+  from `global.json`; Windows App Runtime 2.7.2 or later (Debug runs only); Windows PowerShell
+  5.1 or later; NuGet access; Inno Setup 6 for the installer (release CI pins 6.7.1); Git; `gh`
+  for the PR workflow.
 - Inno Setup copies over an old install and deletes nothing: a file dropped from the payload
   stays unless `[InstallDelete]` lists it. The in-app updater passes no arguments, so its wizard
   shows.

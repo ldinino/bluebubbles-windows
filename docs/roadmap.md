@@ -13,7 +13,8 @@ TEST-1, `UX1` UX-1, `S1` STRETCH-1, `SEC2` SEC-2, and `U1` is the in-app updater
 
 As of 2027-01-01. In a new Head Engineer chat, say "pick up from the roadmap".
 
-0.25.1 is released; TEST-2 and CHORE-6 are done. Work down phase 1, starting with CHORE-7.
+0.25.1 is released; TEST-2, CHORE-6 and CHORE-7 are done. Work down phase 1, starting with
+CHORE-8.
 
 ## Release state
 
@@ -27,19 +28,19 @@ Latest release: **0.25.1** (`v0.25.1`, 2027-01-01).
 
 In working order.
 
-1. **CHORE-7** Check the dev machine's installed dependencies; uninstall what the project doesn't
-   need, after the maintainer approves the list.
-2. **CHORE-8** Clone and build on any machine: drop unneeded local files (`.TRASH/`), commit what
-   is needed, document the dependency shortlist.
-3. **CHORE-9** Review the build, build-and-run and publish scripts with the updated toolchain:
+1. **CHORE-8** Clone and build on any machine: drop unneeded local files (`.TRASH/`), commit what
+   is needed, document the dependency shortlist (draft in
+   [engineering-notes.md](engineering-notes.md)). README's "Build from source" says Visual Studio
+   or `dotnet` workloads are needed; correct it after a clean-machine build.
+2. **CHORE-9** Review the build, build-and-run and publish scripts with the updated toolchain:
    clear, portable, consistent, secure, one-click, and documented where not one-click. Also stop
    upgrades keeping files a newer payload dropped: the versioned `mscordaccore` DLL stays behind
    at each .NET patch.
-4. **REFACTOR-4** Organize folders (source, tests, core, debug builds) and update scripts,
+3. **REFACTOR-4** Organize folders (source, tests, core, debug builds) and update scripts,
    dependencies and docs. Move short IDs in code, script and workflow comments to the new form.
-5. **DOC-1** One build and install document, replacing INSTALL.md.
-6. **DOC-2** Merge WRITING-GUIDE.md and release-notes.md.
-7. **DOC-3** Merge scope.md, DESIGN.md and PROTOCOL.md.
+4. **DOC-1** One build and install document, replacing INSTALL.md.
+5. **DOC-2** Merge WRITING-GUIDE.md and release-notes.md.
+6. **DOC-3** Merge scope.md, DESIGN.md and PROTOCOL.md.
 
 ## Phase 2: fixtures, README, logging, settings, sync (0.30.0)
 
@@ -100,6 +101,9 @@ In working order.
 
 Follow-ups on closed work:
 
+- **CHORE-7** Dev machine leftovers await the maintainer: the Android SDK folder, the iOS
+  simulator component, a per-user .NET SDK and the x86 .NET runtimes. Other work that keeps the
+  C++ tools has not been built since the trim.
 - **BUG-10** Local add or remove participant refreshes from cache with no payload; check the
   details pane.
 - **BUG-12** `OnNewMessageReceived` de-duplicates bubbles only, so a double-delivered group event
@@ -116,6 +120,7 @@ Follow-ups on closed work:
 | Release | Date | Contents |
 |---|---|---|
 | 0.25.1 | 2027-01-01 | SEC-2 .NET 10 (PR 20); SEC-3 security hardening (PR 22); CHORE-3 toolchain and release workflow (PR 23) |
+| none | 2027-01-01 | CHORE-7 dev machine dependencies: Visual Studio cut to C++ tools, CMake and Copilot parts; .NET 11 SDK, .NET 8 runtimes, WiX and innoextract removed. Tests, build-and-run and publish passed before and after; clean build and 733 tests rechecked |
 | none | 2027-01-01 | CHORE-6 Claude Code remnants (PR 25): ignore rule removed; repo settings, local exclude rules and this project's Claude Code data on the dev machine deleted, and none found by name afterwards. Git history left as is; shared Claude files not opened. The maintainer reported the GitHub app check done |
 | none | 2027-01-01 | TEST-2 test cleanup (PR 24): 758 to 733 cases, shared test doubles, fixed waits and the crypto flake removed. Verified in Debug, Release and 20 repeat runs; every product-code break the old tests caught is still caught |
 | none | 2026-12-31 | CHORE-5 branch pruning; DOC-4 readable IDs in the docs (code comments follow with REFACTOR-4) |
