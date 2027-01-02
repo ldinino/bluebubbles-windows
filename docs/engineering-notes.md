@@ -48,6 +48,13 @@ live-server or installed-app behavior. Wire behavior is in [PROTOCOL.md](PROTOCO
 - Inno Setup copies over an old install and deletes nothing: a file dropped from the payload
   stays unless `[InstallDelete]` lists it. The in-app updater passes no arguments, so its wizard
   shows.
+- Release manifests for 0.22.5 to 0.25.0 list two files that 0.25.1's does not: the 8.0
+  `mscordaccore_*` DLL and the Insights resource DLL, both in `[InstallDelete]`. The 10.0
+  `mscordaccore_*` name is not covered, so it will stay behind at the next runtime patch
+  (2027-01-02).
+- `UseArtifactsOutput` can drop XAML subfolder paths from `resources.pri`, so a green build
+  crashes at launch (dotnet/sdk#53556, reported for UWP; closed, fix version not checked; read
+  2027-01-02, not reproduced here). Compare resource names before relying on it.
 - Deleting only `BlueBubbles.Core/obj` breaks the next app build with CS1705 (EF Core asset
   mismatch). Clean everything through `build-and-run.ps1`.
 - `build-and-run.ps1` ends in `dotnet run`: killing the app makes the script exit 1, and it can

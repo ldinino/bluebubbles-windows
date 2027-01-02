@@ -11,10 +11,11 @@ TEST-1, `UX1` UX-1, `S1` STRETCH-1, `SEC2` SEC-2, and `U1` is the in-app updater
 
 ## Pick up here
 
-As of 2027-01-01. In a new Head Engineer chat, say "pick up from the roadmap".
+As of 2027-01-02. In a new Head Engineer chat, say "pick up from the roadmap".
 
-0.25.1 is released; TEST-2, CHORE-6 and CHORE-7 are done. Work down phase 1, starting with
-CHORE-8.
+0.25.1 is released; TEST-2, CHORE-6 and CHORE-7 are done. CHORE-8, CHORE-9 and REFACTOR-4 go
+as one Staff Engineer PR (maintainer, 2027-01-02): they change the same scripts, workflow and
+paths. It is briefed; the next Head step is the audit.
 
 ## Release state
 
@@ -26,7 +27,7 @@ Latest release: **0.25.1** (`v0.25.1`, 2027-01-01).
 
 ## Phase 1: project hygiene
 
-In working order.
+In working order. Items 1 to 3 ship as one PR.
 
 1. **CHORE-8** Clone and build on any machine: drop unneeded local files (`.TRASH/`), commit what
    is needed, document the dependency shortlist (draft in
@@ -38,6 +39,8 @@ In working order.
    at each .NET patch.
 3. **REFACTOR-4** Organize folders (source, tests, core, debug builds) and update scripts,
    dependencies and docs. Move short IDs in code, script and workflow comments to the new form.
+   Layout: app and Core under `src/`, tests under `tests/`, build outputs in one `artifacts/`
+   folder if the app's resource index survives it; scripts and installer stay where they are.
 4. **DOC-1** One build and install document, replacing INSTALL.md.
 5. **DOC-2** Merge WRITING-GUIDE.md and release-notes.md.
 6. **DOC-3** Merge scope.md, DESIGN.md and PROTOCOL.md.
