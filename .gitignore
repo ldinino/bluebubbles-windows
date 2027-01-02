@@ -6,9 +6,6 @@
 *.suo
 *.binlog
 
-# Claude Code local settings (per-machine; not shared)
-.claude/settings.local.json
-
 # Miscellaneous
 *.class
 *.log
